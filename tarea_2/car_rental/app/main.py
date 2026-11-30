@@ -31,7 +31,10 @@ def create_user():
         new_user = User(**json_body_request)
         print("user created: ", new_user.name)
         
-        return jsonify(message=f"User created: {new_user.name} {new_user.last_name}"),201
+        new_user_id = users_repo.create_user(new_user)
+        
+        return jsonify(message=f"User created: {new_user.name} {new_user.last_name}, id: {new_user_id}"),201
+
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
                     
@@ -40,16 +43,3 @@ def create_user():
         jsonify({"error": f"Error when we try to create an user: {str(error)}"}),
         500,
     )
-        
-    # users_repo.create_user()
-
-# bd = date(1991,1,9)
-# fecha_str = "09-01-1991"
-
-# # Si el formato es Día-Mes-Año (9 de enero de 1991)
-# fecha_date = datetime.strptime(fecha_str, "%d-%m-%Y").date()
-
-# new_user_id = users_repo.create_user("Alejandro", "Solano", "aletest3@gmail.com", "new_username4", "Abcd1234", bd, True)
-# print(f"User create id: {new_user_id}")
-# # print("All the users:")
-# # print(formatted_results)

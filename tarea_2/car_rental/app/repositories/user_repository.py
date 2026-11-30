@@ -3,8 +3,7 @@ from datetime import date
 from helpers.validations import *
 from helpers.sql_loader import load_sql
 from db import PgManager
-import re
-import traceback
+from models.user import User
 
 class UserRepository:
     db_manager: PgManager
@@ -24,26 +23,31 @@ class UserRepository:
             "active_account": user_record[7]
         }
         
-    def create_user(self, name: str, last_name: str, email: str, username: str, password: str, birthdate: date, active_account: bool):
-        try:
+    def create_user(self, user: User) -> int | None:
+        query = load_sql("get_users_by_username_or_email.sql")
+        params = (user.username, user.email)
+        
+        # execute_query devuelve algo como [(True, False)]
+        result = self.db_manager.execute_query(query, params)
+        username_exists, email_exists = result[0]
+        
+        if username_exists and email_exists:
+            raise ValueError("Both username and email already exist")
+        if username_exists:
+            raise ValueError("Username already exists")
+        if email_exists:
+            raise ValueError("Email already exists")
             
-            # user creation
-            query = load_sql("create_user.sql")
-            params = (name, last_name, email, username, password, birthdate, active_account)
-            
-            result = self.db_manager.execute_query(query, params)
-            
-            return result[0][0] if result else None
-            
-        except ValueError as error:
-            print(f"Validation Error: {error}")
-            return False
-                    
-        except Exception as error:
-            print("Error when we try to create an user", error)
-            traceback.print_exc()
-            return False
-                
+        # Si ambos son False, continúa con la creación...
+        query = load_sql("create_user.sql")
+        params = (
+            user.name, user.last_name, user.email, user.username, 
+            user.password, user.birthdate, user.active_account
+        )
+        created = self.db_manager.execute_query(query, params)
+        
+        return created[0][0] if created else None
+
         
     def get_all(self):
         try:
