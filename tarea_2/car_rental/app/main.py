@@ -2,9 +2,11 @@ import os
 from dotenv import load_dotenv
 from db import PgManager
 from repositories.user_repository import UserRepository 
+from repositories.car_repository import CarRepository
 from datetime import date, datetime
 from flask import Flask, request, jsonify
 from models.user import User
+from models.car import Car
 
 app = Flask(__name__)
 
@@ -18,7 +20,9 @@ db_manager = PgManager(
 )
 
 users_repo = UserRepository(db_manager)
+cars_repo = CarRepository(db_manager)
 
+# Users
 @app.route("/users/", methods=["GET"])
 def get_users():
     users = users_repo.get_all()
@@ -29,7 +33,6 @@ def create_user():
     try:
         json_body_request = request.json
         new_user = User(**json_body_request)
-        print("user created: ", new_user.name)
         
         new_user_id = users_repo.create_user(new_user)
         
@@ -39,7 +42,22 @@ def create_user():
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
                     
     except Exception as error:
-        return (
-        jsonify({"error": f"Error when we try to create an user: {str(error)}"}),
-        500,
-    )
+        return jsonify({"error": f"Error when we try to create an user: {str(error)}"}), 500
+        
+# cars
+@app.route("/cars/", methods=["POST"])
+def create_car():
+    try:
+        json_body_request = request.json
+        new_car = Car(**json_body_request)
+        
+        print("car status:", new_car.car_status_id)
+        new_car_id = cars_repo.create_new_car(new_car)
+            
+        return jsonify(message=f"Car created, new car id: {new_car_id}")
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500

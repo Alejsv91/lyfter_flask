@@ -27,10 +27,10 @@ class UserRepository:
         query = load_sql("get_users_by_username_or_email.sql")
         params = (user.username, user.email)
         
-        # execute_query devuelve algo como [(True, False)]
         result = self.db_manager.execute_query(query, params)
         username_exists, email_exists = result[0]
         
+        # username and email validation
         if username_exists and email_exists:
             raise ValueError("Both username and email already exist")
         if username_exists:
@@ -38,7 +38,7 @@ class UserRepository:
         if email_exists:
             raise ValueError("Email already exists")
             
-        # Si ambos son False, continúa con la creación...
+        # Creating car
         query = load_sql("create_user.sql")
         params = (
             user.name, user.last_name, user.email, user.username, 

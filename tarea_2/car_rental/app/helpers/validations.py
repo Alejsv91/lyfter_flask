@@ -13,6 +13,9 @@ def is_valid_date(value: object):
 def is_valid_bool(value: object):
     return isinstance(value, bool)
 
-def is_valid_email(correo: str) -> bool:
-  patron = r"^[\w\.-]+@[\w\.-]+\.\w{2,}$"
-  return bool(re.match(patron, correo))
+def is_valid_email(email: str) -> bool:
+  pattern = r"^[\w\.-]+@[\w\.-]+\.\w{2,}$"
+  return bool(re.match(pattern, email))
+
+def is_valid_int(value: object):
+    return isinstance(value, int)
