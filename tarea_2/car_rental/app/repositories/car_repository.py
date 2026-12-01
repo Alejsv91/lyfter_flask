@@ -18,7 +18,7 @@ class CarRepository:
         result = self.db_manager.execute_query(query, params)
         model_exists, car_status_exists = result[0]
         
-        if not model_exists and car_status_exists:
+        if not model_exists and not car_status_exists:
             raise ValueError("Both model and car status are not registered in our database")
         
         if not model_exists:

@@ -26,6 +26,9 @@ CREATE SCHEMA IF NOT EXISTS lyfter_car_rental
 	
 	INSERT INTO car_statuses(description)
 	VALUES ('enabled');
+
+	INSERT INTO car_statuses(description)
+	VALUES ('active');
 	SELECT * FROM car_statuses;
 	
 	INSERT INTO cars (model_id, car_status_id)

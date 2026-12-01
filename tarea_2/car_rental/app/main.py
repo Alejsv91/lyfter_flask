@@ -4,7 +4,6 @@ from db import PgManager
 from repositories.user_repository import UserRepository 
 from repositories.car_repository import CarRepository
 from repositories.rental_repository import RentalRepository
-from datetime import date, datetime
 from flask import Flask, request, jsonify
 from models.user import User
 from models.car import Car
