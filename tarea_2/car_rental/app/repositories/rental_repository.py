@@ -52,7 +52,7 @@ class RentalRepository:
         # Creating rental
         print('step 3')
         query = load_sql('create_rental.sql')
-        params = (rental.user_id, rental.car_id, rental.rental_status_id, 
+        params = (rental.user_id, rental.car_id, rental_active_status_id, 
                   car_active_status_id)
         new_rental = self.db_manager.execute_query(query, params)
         
