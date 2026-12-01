@@ -19,3 +19,16 @@ def is_valid_email(email: str) -> bool:
 
 def is_valid_int(value: object):
     return isinstance(value, int)
+
+def validate_a_list_of_parameters(parameter_list: dict, object_type: type):
+    match object_type:
+        case _ if object_type is int:
+            test_function = is_valid_int
+        case _ if object_type is str:
+            test_function = is_valid_string
+        case _:
+            raise TypeError(f"Unsupported type for validation: {object_type}")
+            
+    for field_name, value in parameter_list.items():
+        if not test_function(value):
+            raise ValueError(f"Current parameter '{field_name}' must be a valid {object_type.__name__}")

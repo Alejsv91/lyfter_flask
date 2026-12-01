@@ -56,5 +56,4 @@ class UserRepository:
             formatted_results = [self._format_user(result) for result in results]
             return formatted_results
         except Exception as error:
-                print("Error getting all users from the database", error)
-                return False
+                raise SystemError("Error getting all users from the database", error)

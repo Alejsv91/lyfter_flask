@@ -12,7 +12,6 @@ class PgManager:
         self.connection = self.create_connection(db_name, user, password, host, port)
         if self.connection:
             self.cursor = self.connection.cursor()
-            print("Connection created succesfully")
 
     def create_connection(self, db_name, user, password, host, port):
         try:
@@ -25,7 +24,6 @@ class PgManager:
             )
             return connection
         except Exception as error:
-            print("Error connecting to the database:", error)
             return None
 
     def close_connection(self):
@@ -33,7 +31,6 @@ class PgManager:
             self.cursor.close()
         if self.connection:
             self.connection.close()
-        print("Connection closed")
 
     def execute_query(self, query, params=None):
         self.cursor.execute(query, params)
