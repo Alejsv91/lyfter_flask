@@ -55,14 +55,47 @@ def create_car():
         
         new_car_id = cars_repo.create_new_car(new_car)
             
-        return jsonify(message=f"Car created, new car id: {new_car_id}")
+        return jsonify(message=f"Car created, new car id: {new_car_id}"), 201
     
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
     except Exception as error:
         return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
-    
+
+@app.route("/cars/<int:car_id>/status", methods=["PATCH"])
+def update_car_status(car_id):
+    try:
+        json_body_request = request.get_json(silent=True) or {}
+        new_status = json_body_request.get("car_status_id")
+
+        if new_status is None:
+            return jsonify({"error": "car_status_id is required"}), 400
+
+        updated_car_id, updated_status_id = (
+            cars_repo.update_car_status_by_id(car_id, new_status)
+        )
+
+        return (
+            jsonify({
+                "message": "Car status updated successfully",
+                "car_id": updated_car_id,
+                "car_status_id": updated_status_id,
+            }),
+            200,
+        )
+
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+
+    except Exception as error:
+        return (
+            jsonify({
+                "error": f"Error when trying to update car status: {str(error)}"
+            }),
+            500,
+        )
+        
 # rental
 @app.route("/rentals/", methods=["POST"])
 def create_rental():

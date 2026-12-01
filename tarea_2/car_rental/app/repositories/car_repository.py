@@ -1,6 +1,7 @@
 from db import PgManager
 from models.car import Car
 from helpers.sql_loader import load_sql
+from helpers.validations import is_valid_int, is_valid_string
 
 class CarRepository:
     db_manager: PgManager
@@ -10,6 +11,39 @@ class CarRepository:
         
     def _format_car(self, car_records):
         pass
+    
+    def update_car_status_by_id(self, car_id: int, status_id: int):
+        # inputs validation
+        if not is_valid_int(car_id):
+            raise ValueError("The car id should be an int")
+        
+        if not is_valid_int(status_id):
+            raise ValueError("The status should be an int")
+        
+        query = load_sql("validate_car_id_and_new_status_id.sql")
+        params = (car_id, status_id)
+        results = self.db_manager.execute_query(query, params)
+        
+        print("step 2")
+        
+        car_exists, status_exists_by_id = results[0]
+        print(car_exists)
+        
+        if not car_exists:
+            raise ValueError("Current car are not registered in our database")
+        
+        if not status_exists_by_id:
+            raise ValueError("Current status are not registered in our database") 
+        
+        print("step 3")
+        query = load_sql("update_car.sql")
+        params = (status_id, car_id)
+        results = self.db_manager.execute_query(query, params)
+        id, car_status_id  = results[0]
+        
+        print("step 4")
+        
+        return id, car_status_id
     
     def create_new_car(self, car: Car):
         query = load_sql('validate_car_parameters.sql')
