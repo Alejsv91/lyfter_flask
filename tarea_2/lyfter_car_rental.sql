@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS user_statuses (
     description VARCHAR(50) UNIQUE NOT NULL;
 )
 
+INSERT INTO user_statuses (description)
+VALUES ('Current');
+
+INSERT INTO user_statuses (description)
+VALUES ('Delinquent');
+
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
