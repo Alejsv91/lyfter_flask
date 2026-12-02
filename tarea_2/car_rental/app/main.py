@@ -45,6 +45,27 @@ def create_user():
                     
     except Exception as error:
         return jsonify({"error": f"Error when we try to create an user: {str(error)}"}), 500
+    
+@app.route("/users/<int:user_id>/status", methods=["PATCH"])
+def update_user_status(user_id):
+    try:
+        json_body_request = request.json
+        json_body_request = request.get_json(silent=True) or {}
+        user_status = {
+            'active_account': json_body_request.get("active_account"),
+            'user_status_id': json_body_request.get('user_status_id')
+            }
+        
+        id = users_repo.update_user_status(user_status, user_id)
+        
+        return jsonify(f"User {id} updated"),200
+        
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to update the user: {str(error)}"}), 500
+
         
 # cars
 @app.route("/cars/", methods=["POST"])

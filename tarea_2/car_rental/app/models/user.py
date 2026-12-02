@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 class User:
     def __init__(self, name: str, last_name: str, email: str, username: str, 
-                 password: str, birthdate: date, active_account: bool):
+                 password: str, birthdate: date, active_account: bool, user_status_id: int):
         
         string_fields ={
                 "name":name,
@@ -28,6 +28,9 @@ class User:
         if not is_valid_bool(active_account):
             raise ValueError(f"active_account should be a boolean")
         
+        if not is_valid_int(user_status_id):
+            raise ValueError(f"user_status_id should  be an int")
+        
         self.name = name
         self.last_name = last_name
         self.email = email
@@ -35,3 +38,4 @@ class User:
         self.password = password
         self.birthdate = birthdate
         self.active_account = active_account
+        self.user_status_id = user_status_id
