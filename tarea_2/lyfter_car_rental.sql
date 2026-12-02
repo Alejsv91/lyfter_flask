@@ -7,6 +7,11 @@ CREATE SCHEMA IF NOT EXISTS lyfter_car_rental
 
 SET search_path TO lyfter_car_rental;
 
+CREATE TABLE IF NOT EXISTS user_statuses (
+    id SERIAL PRIMARY KEY,
+    description VARCHAR(50) UNIQUE NOT NULL;
+)
+
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
@@ -15,7 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     birthdate DATE NOT NULL,
-    active_account BOOLEAN NOT NULL DEFAULT TRUE
+    active_account BOOLEAN NOT NULL DEFAULT TRUE,
+    account_status INTEGER NOT NULL REFERENCES user_statuses(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS makes (
