@@ -5,10 +5,13 @@ from repositories.user_repository import UserRepository
 from repositories.car_repository import CarRepository
 from repositories.rental_repository import RentalRepository
 from repositories.rental_status_repository import RentalStatusRepository
+from repositories.car_status_repository import CarStatusRepository
 from flask import Flask, request, jsonify
 from models.user import User
 from models.car import Car
 from models.rental import Rental
+from models.car_status import CarStatus
+from models.rental_status import RentalStatus
 
 app = Flask(__name__)
 
@@ -25,6 +28,7 @@ users_repo = UserRepository(db_manager)
 cars_repo = CarRepository(db_manager)
 rentals_repo = RentalRepository(db_manager)
 rental_status_repo = RentalStatusRepository(db_manager)
+car_status_repo= CarStatusRepository(db_manager)
 
 # Users
 @app.route("/users/", methods=["GET"])
@@ -139,9 +143,10 @@ def create_rental():
 @app.route("/rentals/<int:rental_id>/complete", methods=["PATCH"])
 def complete_rental(rental_id: int):
     try:
-        rental_completed_status = rental_status_repo.get_rental_status_by_description('completed')
+        rental_completed_status: RentalStatus = rental_status_repo.get_rental_status_by_description('completed')
+        car_enable_status: CarStatus = car_status_repo.get_car_status_by_description('enabled')
         
-        if rentals_repo.complete_rental_by_id(rental_id, rental_completed_status.id):
+        if rentals_repo.complete_rental_by_id(rental_id, rental_completed_status.id, car_enable_status.id):
             return jsonify(message=f"rental '{rental_id}' is completed")
         
     except(ValueError, TypeError) as error:

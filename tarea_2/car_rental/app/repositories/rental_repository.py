@@ -41,16 +41,13 @@ class RentalRepository:
             "description": result[0][1]
         }
 
-    def complete_rental_by_id(self, rental_id: int, rental_status_id: int):
+    def complete_rental_by_id(self, rental_id: int, rental_status_id: int, car_status_id: int):
         print("step 1")
         rental_info = self.get_rental_by_id(rental_id)
         
-        print("step 3")
-        enabled_car_info = self.get_car_status_by_description('enabled')
-        
         print("step 4 complete the rental")
         query = load_sql("update_complete rental.sql")
-        params = (rental_status_id, rental_id, enabled_car_info["id"], rental_info["car_id"])
+        params = (rental_status_id, rental_id, car_status_id, rental_info["car_id"])
         self.db_manager.execute_query(query, params)
         
         return True
