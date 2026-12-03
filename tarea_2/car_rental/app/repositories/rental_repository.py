@@ -9,6 +9,31 @@ class RentalRepository:
     def __init__(self, db_manager):
         self.db_manager = db_manager
         
+    def _format_rental(self, rental_record):
+        return {
+            "id": rental_record[0],
+            "user_id": rental_record[1],
+            "car_id": rental_record[2],
+            "rental_status_id": rental_record[3],
+            "rental_start_date": rental_record[4],
+            "expected_rental_end_date": rental_record[5],
+            "rental_end_date": rental_record[6],
+        }
+        
+    def get_list(self, car_id: int | None):
+        if not car_id == None:
+            query = load_sql("get_rentals_by_car_id.sql")
+            params = (car_id, )
+            results = self.db_manager.execute_query(query, params)
+        else:
+            query = load_sql("get_all_rentals.sql")
+            results = self.db_manager.execute_query(query)
+ 
+        formatted_results = [self._format_rental(result) for result in results]
+        return formatted_results
+        
+        
+        
     def get_rental_by_id(self, rental_id: int):
         if not is_valid_int(rental_id):
             raise ValueError("rental_id should be a valid int")

@@ -113,9 +113,6 @@ def get_car_list():
     
     except Exception as error:
         return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
-        
-        
-
 
 @app.route("/cars/<int:car_id>/status", methods=["PATCH"])
 def update_car_status(car_id):
@@ -151,6 +148,21 @@ def update_car_status(car_id):
         )
         
 # rentals
+@app.route("/rentals/", methods=["GET"])
+def get_rental_list():
+    try: 
+        car_id = request.args.get("car_id", type=int)
+        rentals = rentals_repo.get_list(car_id)
+        return jsonify(rentals), 200
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to get the rental list: {str(error)}"}), 500
+
+    
+
 @app.route("/rentals/", methods=["POST"])
 def create_rental():
     try:
