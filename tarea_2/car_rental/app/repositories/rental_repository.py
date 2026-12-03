@@ -20,17 +20,47 @@ class RentalRepository:
             "rental_end_date": rental_record[6],
         }
         
-    def get_list(self, car_id: int | None):
-        if not car_id == None:
-            query = load_sql("get_rentals_by_car_id.sql")
-            params = (car_id, )
-            results = self.db_manager.execute_query(query, params)
-        else:
-            query = load_sql("get_all_rentals.sql")
-            results = self.db_manager.execute_query(query)
+    # def get_list(self, car_id: int | None):
+    #     if not car_id == None:
+    #         query = load_sql("get_rentals_by_car_id.sql")
+    #         params = (car_id, )
+    #         results = self.db_manager.execute_query(query, params)
+    #     else:
+    #         query = load_sql("get_all_rentals.sql")
+    #         results = self.db_manager.execute_query(query)
  
-        formatted_results = [self._format_rental(result) for result in results]
-        return formatted_results
+    #     formatted_results = [self._format_rental(result) for result in results]
+    #     return formatted_results
+    
+    #     ALLOWED_FILTERS = {
+    #     "id",
+    #     "user_id",
+    #     "car_id",
+    #     "rental_start_date",
+    #     "expected_rental_end_date",
+    #     "rental_end_date",
+    #     "rental_status_id",
+    # }
+
+    # def get_list(self, filters: dict | None = None):
+    #     base_query = load_sql("get_all_rentals.sql")
+    #     conditions = []
+    #     params = []
+
+    #     if filters:
+    #         for column, value in filters.items():
+    #             if column in self.ALLOWED_FILTERS and value is not None:
+    #                 conditions.append(f"{column} = %s")
+    #                 params.append(value)
+
+    #     if conditions:
+    #         base_query += " WHERE " + " AND ".join(conditions)
+
+    #     base_query += " ORDER BY id ASC;"
+
+    #     results = self.db_manager.execute_query(base_query, tuple(params) if params else None)
+    #     return [self._format_rental(result) for result in results]
+
         
         
         
