@@ -104,9 +104,10 @@ def create_car():
 def get_car_list():
     try:
         model_id = request.args.get("model_id", type=int)
-        model_name = request.args.get("model_name", type=str)
+        print(f'Model id: {model_id}')
         cars = cars_repo.get_cars(model_id)
         return jsonify(cars), 200
+    
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     

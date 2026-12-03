@@ -18,9 +18,19 @@ class CarRepository:
             "model_name": car_record[4]
         }
     
-    def get_cars(self, model_id: int):
-        query = load_sql("get_all_cars.sql")
-        results = self.db_manager.execute_query(query)
+    def get_cars(self, model_id: int | None):
+        if not model_id == None:
+            if is_valid_int(model_id):
+                query = load_sql("get_cars_by_model_id.sql")
+                params = (model_id, )
+                results = self.db_manager.execute_query(query, params)
+            else:
+                raise ValueError(f"Model id: '{model_id}' should be a valid int")    
+        
+        else:  
+            query = load_sql("get_all_cars.sql")
+            results = self.db_manager.execute_query(query)
+        
         formatted_results = [self._format_car(result) for result in results]
         
         return formatted_results
