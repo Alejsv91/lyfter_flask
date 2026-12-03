@@ -33,10 +33,18 @@ car_status_repo= CarStatusRepository(db_manager)
 # Users
 @app.route("/users/", methods=["GET"])
 def get_users():
-    username = request.args.get("username", type=str)
-    print(f"Search by: {username}")
-    users = users_repo.get_all(username)
-    return jsonify(users), 200
+    try:
+        username = request.args.get("username", type=str)
+        print(f"Search by: {username}")
+        users = users_repo.get_all(username)
+        return jsonify(users), 200
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
+    
 
 @app.route("/users/", methods=["POST"])
 def create_user():
@@ -92,6 +100,20 @@ def create_car():
     except Exception as error:
         return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
     
+@app.route("/cars/", methods=["GET"])
+def get_car_list():
+    try:
+        model_id = request.args.get("model_id", type=int)
+        model_name = request.args.get("model_name", type=str)
+        cars = cars_repo.get_cars(model_id)
+        return jsonify(cars), 200
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
+        
+        
 
 
 @app.route("/cars/<int:car_id>/status", methods=["PATCH"])

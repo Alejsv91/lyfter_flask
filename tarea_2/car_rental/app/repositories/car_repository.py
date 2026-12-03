@@ -9,8 +9,22 @@ class CarRepository:
     def __init__(self, db_manager):
         self.db_manager = db_manager
         
-    def _format_car(self, car_records):
-        pass
+    def _format_car(self, car_record):
+        return {
+            "id": car_record[0],
+            "car_status_id": car_record[1],
+            "status_description": car_record[2],
+            "model_id": car_record[3],
+            "model_name": car_record[4]
+        }
+    
+    def get_cars(self, model_id: int):
+        query = load_sql("get_all_cars.sql")
+        results = self.db_manager.execute_query(query)
+        formatted_results = [self._format_car(result) for result in results]
+        
+        return formatted_results
+        
     
     def update_car_status_by_id(self, car_id: int, status_id: int):
         # inputs validation
