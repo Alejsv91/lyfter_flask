@@ -154,7 +154,27 @@ def complete_rental(rental_id: int):
     
     except Exception as error:
         return jsonify({"error": f"Error when we try to complete the rental: {str(error)}"}), 500
+    
+@app.route("/rentals/<int:rental_id>/status", methods=["PATCH"])
+def change_rental_status(rental_id: int):
+    try:
+        json_body_request = request.json
+        rent_status_description = json_body_request["rental_status_description"]
         
+        print(f"step 1 description is : {rent_status_description}")
+        rent_status: RentalStatus = rental_status_repo.get_rental_status_by_description(rent_status_description)
+        print("step 2")
+        if rentals_repo.update_rental_status(rental_id, rent_status.id):
+            return jsonify(message=f"rent id '{rental_id}' update to status {rent_status_description}")
+        
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to complete the rental: {str(error)}"}), 500
+    
+    
         
 
     

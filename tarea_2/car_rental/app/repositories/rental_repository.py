@@ -24,29 +24,24 @@ class RentalRepository:
             "user_id": result[0][0],
             "car_id": result[0][1]
             }    
-    
-    def get_car_status_by_description(self, description: str):
-        if not is_valid_string(description):
-            raise ValueError("Description should be a valid string")
         
-        query = load_sql("get_car_status_by_description.sql")
-        params = (description, )
-        result = self.db_manager.execute_query(query, params)
+    def update_rental_status(self, rent_id: int, rent_status_id: int):
+        print('Step 3')
+        self.get_rental_by_id(rent_id)
         
-        if not result:
-            raise ValueError(f"car status '{description}' is not registered in our database")
+        print('step 4')
+        query = load_sql("update_rental_status.sql")
+        params = (rent_status_id, rent_id)
+        self.db_manager.execute_query(query, params)
         
-        return {
-            "id": result[0][0],
-            "description": result[0][1]
-        }
+        return True
 
     def complete_rental_by_id(self, rental_id: int, rental_status_id: int, car_status_id: int):
         print("step 1")
         rental_info = self.get_rental_by_id(rental_id)
         
         print("step 4 complete the rental")
-        query = load_sql("update_complete rental.sql")
+        query = load_sql("update_complete_rental.sql")
         params = (rental_status_id, rental_id, car_status_id, rental_info["car_id"])
         self.db_manager.execute_query(query, params)
         
