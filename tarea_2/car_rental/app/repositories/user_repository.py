@@ -20,7 +20,8 @@ class UserRepository:
             "username": user_record[4],
             "password": user_record[5],
             "birthdate": user_record[6],
-            "active_account": user_record[7]
+            "active_account": user_record[7],
+            "account_status_id": user_record[8]
         }
         
     def update_user_status(self, user_status: dict, user_id: int):
@@ -88,10 +89,16 @@ class UserRepository:
         return created[0][0] if created else None
 
         
-    def get_all(self):
+    def get_all(self, username: str | None):
         try:
-            query = load_sql("get_all_users.sql")
-            results = self.db_manager.execute_query(query)
+            if username == None:
+                query = load_sql("get_all_users.sql")
+                results = self.db_manager.execute_query(query)
+            else: 
+                query = load_sql("get_user_by_username.sql")
+                params = (username, )
+                results = self.db_manager.execute_query(query, params)
+                
             formatted_results = [self._format_user(result) for result in results]
             return formatted_results
         except Exception as error:

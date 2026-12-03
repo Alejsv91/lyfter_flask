@@ -33,7 +33,9 @@ car_status_repo= CarStatusRepository(db_manager)
 # Users
 @app.route("/users/", methods=["GET"])
 def get_users():
-    users = users_repo.get_all()
+    username = request.args.get("username", type=str)
+    print(f"Search by: {username}")
+    users = users_repo.get_all(username)
     return jsonify(users), 200
 
 @app.route("/users/", methods=["POST"])
@@ -89,6 +91,8 @@ def create_car():
     
     except Exception as error:
         return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
+    
+
 
 @app.route("/cars/<int:car_id>/status", methods=["PATCH"])
 def update_car_status(car_id):

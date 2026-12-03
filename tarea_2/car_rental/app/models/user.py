@@ -3,7 +3,7 @@ from helpers.validations import *
 from datetime import date, datetime
 
 class User:
-    def __init__(self, name: str, last_name: str, email: str, username: str, 
+    def __init__(self, id: int, name: str, last_name: str, email: str, username: str, 
                  password: str, birthdate: date, active_account: bool, user_status_id: int):
         
         string_fields ={
@@ -18,6 +18,8 @@ class User:
         for field_name, value in string_fields.items():
             if not is_valid_string(value):
                 raise ValueError(f"Current parameter {field_name} must be a string") 
+        if not None and not is_valid_int(id):
+            raise ValueError(f"Current id '{id}' should be an int")
         
         if not is_valid_email(email):
             raise ValueError(f"Current email does not have the correct format")
@@ -31,6 +33,7 @@ class User:
         if not is_valid_int(user_status_id):
             raise ValueError(f"user_status_id should  be an int")
         
+        self.id = id
         self.name = name
         self.last_name = last_name
         self.email = email
