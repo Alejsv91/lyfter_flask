@@ -20,6 +20,16 @@ def is_valid_email(email: str) -> bool:
 def is_valid_int(value: object):
     return isinstance(value, int)
 
+def parse_valid_datetime(date_str: str, date_format: str = "%Y-%m-%d %H:%M:%S") -> datetime:
+    if not isinstance(date_str, str) or not date_str.strip():
+        raise ValueError("La fecha y hora deben ser un texto no vacío")
+    
+    try:
+        return datetime.strptime(date_str.strip(), date_format)
+    except ValueError:
+        raise ValueError(f"Formato inválido. Se esperaba {date_format} (ej. 2026-12-03 14:30:00)")
+
+
 def validate_a_list_of_parameters(parameter_list: dict, object_type: type):
     match object_type:
         case _ if object_type is int:

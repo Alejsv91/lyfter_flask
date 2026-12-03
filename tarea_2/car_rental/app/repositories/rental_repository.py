@@ -119,7 +119,7 @@ class RentalRepository:
         print('step 3')
         query = load_sql('create_rental.sql')
         params = (rental.user_id, rental.car_id, rental_active_status_id, 
-                  car_active_status_id)
+                  rental.expected_rental_end_date, car_active_status_id)
         new_rental = self.db_manager.execute_query(query, params)
         
         return new_rental[0][0] if new_rental else None
