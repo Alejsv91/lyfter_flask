@@ -117,7 +117,7 @@ def update_car_status(car_id):
             500,
         )
         
-# rental
+# rentals
 @app.route("/rentals/", methods=["POST"])
 def create_rental():
     try:
@@ -133,4 +133,19 @@ def create_rental():
     
     except Exception as error:
         return jsonify({"error": f"Error when we try to create a car: {str(error)}"}), 500
+    
+@app.route("/rentals/<int:rental_id>/complete", methods=["PATCH"])
+def complete_rental(rental_id: int):
+    try:
+        if rentals_repo.complete_rental_by_id(rental_id):
+            return jsonify(message=f"rental '{rental_id}' is completed")
+        
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except Exception as error:
+        return jsonify({"error": f"Error when we try to complete the rental: {str(error)}"}), 500
+        
+        
+
     

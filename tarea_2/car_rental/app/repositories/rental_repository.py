@@ -1,5 +1,6 @@
 from db import PgManager
 from helpers.sql_loader import load_sql
+from helpers.validations import is_valid_int, is_valid_string
 from models.rental import Rental
 
 class RentalRepository:
@@ -7,6 +8,71 @@ class RentalRepository:
     
     def __init__(self, db_manager):
         self.db_manager = db_manager
+        
+    def get_rental_by_id(self, rental_id: int):
+        if not is_valid_int(rental_id):
+            raise ValueError("rental_id should be a valid int")
+        
+        query = load_sql("get_rental_by_id.sql")
+        params = (rental_id,)
+        result = self.db_manager.execute_query(query, params)
+        
+        if not result:
+            raise ValueError("Current id are not registered in our database")
+            
+        return {
+            "user_id": result[0][0],
+            "car_id": result[0][1]
+            }
+    
+    def get_rental_status_by_description(self, description: str):
+        if not is_valid_string(description):
+            raise ValueError("Description should be a valid string")
+        
+        query = load_sql("get_rental_status_by_description.sql")
+        params = (description, )
+        result = self.db_manager.execute_query(query, params)
+        
+        if not result:
+            raise ValueError(f"rental status '{description}' is not registered in our database")
+    
+        return { 
+                "id": result[0][0],  
+                "description": result[0][1]
+                }      
+    
+    def get_car_status_by_description(self, description: str):
+        if not is_valid_string(description):
+            raise ValueError("Description should be a valid string")
+        
+        query = load_sql("get_car_status_by_description.sql")
+        params = (description, )
+        result = self.db_manager.execute_query(query, params)
+        
+        if not result:
+            raise ValueError(f"car status '{description}' is not registered in our database")
+        
+        return {
+            "id": result[0][0],
+            "description": result[0][1]
+        }
+
+    def complete_rental_by_id(self, rental_id: int):
+        print("step 1")
+        rental_info = self.get_rental_by_id(rental_id)
+        
+        print("step 2")
+        completed_rental_info = self.get_rental_status_by_description('completed')
+        
+        print("step 3")
+        enabled_car_info = self.get_car_status_by_description('enabled')
+        
+        print("step 4 complete the rental")
+        query = load_sql("update_complete rental.sql")
+        params = (completed_rental_info["id"], rental_id, enabled_car_info["id"], rental_info["car_id"])
+        self.db_manager.execute_query(query, params)
+        
+        return True
         
     def get_and_validate_status_by_description(self, description: str):
         query = load_sql("get_active_status_for_rental_and_car.sql")

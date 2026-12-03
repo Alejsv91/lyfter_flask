@@ -60,10 +60,12 @@ CREATE TABLE IF NOT EXISTS rental_statuses (
 
 CREATE TABLE IF NOT EXISTS rentals (
     id SERIAL PRIMARY KEY,
-    rental_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    rental_start_date TIMESTAMP NOT NULL DEFAULT CURRENT_DATE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     car_id INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
     rental_status_id INTEGER NOT NULL REFERENCES rental_statuses(id) ON DELETE CASCADE
+    expected_end_date TIMESTAMP NOT NULL,
+    rental_end_date TIMESTAMP NOT NULL
 );
 
 

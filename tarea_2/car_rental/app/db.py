@@ -33,10 +33,15 @@ class PgManager:
             self.connection.close()
 
     def execute_query(self, query, params=None):
-        self.cursor.execute(query, params)
-        self.connection.commit()
+        try:
+            self.cursor.execute(query, params)
+            self.connection.commit()
 
-        if self.cursor.description:
-            results = self.cursor.fetchall()
-            return results
+            if self.cursor.description:
+                results = self.cursor.fetchall()
+                return results
+        except Exception as e:
+            self.connection.rollback()
+            raise e
+
 
