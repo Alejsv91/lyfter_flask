@@ -4,6 +4,7 @@ from db import PgManager
 from repositories.user_repository import UserRepository 
 from repositories.car_repository import CarRepository
 from repositories.rental_repository import RentalRepository
+from repositories.rental_status_repository import RentalStatusRepository
 from flask import Flask, request, jsonify
 from models.user import User
 from models.car import Car
@@ -23,6 +24,7 @@ db_manager = PgManager(
 users_repo = UserRepository(db_manager)
 cars_repo = CarRepository(db_manager)
 rentals_repo = RentalRepository(db_manager)
+rental_status_repo = RentalStatusRepository(db_manager)
 
 # Users
 @app.route("/users/", methods=["GET"])
@@ -89,7 +91,7 @@ def update_car_status(car_id):
     try:
         json_body_request = request.get_json(silent=True) or {}
         new_status = json_body_request.get("car_status_id")
-
+        
         if new_status is None:
             return jsonify({"error": "car_status_id is required"}), 400
 
@@ -137,7 +139,9 @@ def create_rental():
 @app.route("/rentals/<int:rental_id>/complete", methods=["PATCH"])
 def complete_rental(rental_id: int):
     try:
-        if rentals_repo.complete_rental_by_id(rental_id):
+        rental_completed_status = rental_status_repo.get_rental_status_by_description('completed')
+        
+        if rentals_repo.complete_rental_by_id(rental_id, rental_completed_status.id):
             return jsonify(message=f"rental '{rental_id}' is completed")
         
     except(ValueError, TypeError) as error:
