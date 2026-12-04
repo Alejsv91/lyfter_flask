@@ -33,4 +33,4 @@ def build_filtered_query(
     if order_by:
         query += f" {order_by.strip()}"
 
-    return query, tuple(params)
+    return query, tuple(params) if params else None

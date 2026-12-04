@@ -24,7 +24,6 @@ class RentalRepository:
     def get_list(self, request_arg: dict[str, str] | None = None):
         base_query = load_sql("get_all_rentals.sql")
         
-        # Mapeo: "nombre_en_url": "columna_en_bd"
         ALLOWED_FILTERS = {
             "id": "id",
             "user_id": "user_id",
@@ -39,7 +38,7 @@ class RentalRepository:
             base_query=base_query,
             filters=request_arg,
             allowed_filters=ALLOWED_FILTERS,
-            placeholder="%s",  # Cambia a "?" si usas SQLite/SQL Server
+            placeholder="%s",  
             order_by="ORDER BY id DESC"
         )
 

@@ -2,6 +2,7 @@ from db import PgManager
 from models.car import Car
 from helpers.sql_loader import load_sql
 from helpers.validations import is_valid_int, is_valid_string
+from helpers.sql_query_creator import build_filtered_query
 
 class CarRepository:
     db_manager: PgManager
@@ -12,30 +13,29 @@ class CarRepository:
     def _format_car(self, car_record):
         return {
             "id": car_record[0],
-            "car_status_id": car_record[1],
-            "status_description": car_record[2],
-            "model_id": car_record[3],
-            "model_name": car_record[4]
+            "model_id": car_record[1],
+            "car_status_id": car_record[2],
         }
-    
-    def get_cars(self, model_id: int | None):
-        if not model_id == None:
-            if is_valid_int(model_id):
-                query = load_sql("get_cars_by_model_id.sql")
-                params = (model_id, )
-                results = self.db_manager.execute_query(query, params)
-            else:
-                raise ValueError(f"Model id: '{model_id}' should be a valid int")    
         
-        else:  
-            query = load_sql("get_all_cars.sql")
-            results = self.db_manager.execute_query(query)
+    def get_cars(self, request_arg: dict[str, str] | None = None):
+        base_query = load_sql("get_all_cars.sql")
+        ALLOWED_FILTERS = {
+            "id": "id", 
+            "model_id": "model_id",
+            "car_status_id": "car_status_id"
+        }
         
-        formatted_results = [self._format_car(result) for result in results]
+        query, params = build_filtered_query(
+            base_query=base_query,
+            filters=request_arg,
+            allowed_filters=ALLOWED_FILTERS,
+            placeholder="%s",
+            order_by="ORDER BY id DESC;"
+            )
         
-        return formatted_results
-        
-    
+        results = self.db_manager.execute_query(query, params)
+        return [self._format_car(result) for result in results]  
+
     def update_car_status_by_id(self, car_id: int, status_id: int):
         # inputs validation
         if not is_valid_int(car_id):
