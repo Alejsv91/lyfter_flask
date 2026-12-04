@@ -151,8 +151,7 @@ def update_car_status(car_id):
 @app.route("/rentals/", methods=["GET"])
 def get_rental_list():
     try: 
-        car_id = request.args.get("car_id", type=int)
-        rentals = rentals_repo.get_list(car_id)
+        rentals = rentals_repo.get_list(request.args)
         return jsonify(rentals), 200
     
     except(ValueError, TypeError) as error:
