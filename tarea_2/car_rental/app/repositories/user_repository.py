@@ -78,12 +78,17 @@ class UserRepository:
             raise ValueError("Username already exists")
         if email_exists:
             raise ValueError("Email already exists")
+        
+        query = load_sql("get_user_status_by_description.sql")
+        params = ('current', )
+        result = self.db_manager.execute_query(query, params)
+        current_id = result[0]
             
         # Creating car
         query = load_sql("create_user.sql")
         params = (
             user.name, user.last_name, user.email, user.username, 
-            user.password, user.birthdate, user.active_account
+            user.password, user.birthdate, user.active_account, current_id
         )
         created = self.db_manager.execute_query(query, params)
         
