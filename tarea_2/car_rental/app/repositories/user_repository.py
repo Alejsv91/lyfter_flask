@@ -22,7 +22,7 @@ class UserRepository:
             "password": user_record[5],
             "birthdate": user_record[6],
             "active_account": user_record[7],
-            "account_status_id": user_record[8]
+            "user_status_id": user_record[8]
         }
         
     def update_user_status(self, user_status: dict, user_id: int):

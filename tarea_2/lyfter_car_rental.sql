@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     birthdate DATE NOT NULL,
     active_account BOOLEAN NOT NULL DEFAULT TRUE,
-    account_status INTEGER NOT NULL REFERENCES user_statuses(id) ON DELETE CASCADE
+    user_status_id INTEGER NOT NULL REFERENCES user_statuses(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS makes (
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS rentals (
     end_date TIMESTAMP
 );
 
-INSERT INTO users (name, last_name, email, username, password, birthdate, active_account, account_status) VALUES
+INSERT INTO users (name, last_name, email, username, password, birthdate, active_account, user_status_id) VALUES
 ('Carlos', 'Mendoza', 'carlos.mendoza@gmail.com', 'cmendoza', 'Pass2024#1', '1990-05-14', TRUE, 1),
 ('Ana', 'Vargas', 'ana.vargas@hotmail.com', 'avargas', 'Pass2024#2', '1988-11-23', TRUE, 1),
 ('Luis', 'Fernandez', 'luis.fernandez@yahoo.com', 'lfernandez', 'Pass2024#3', '1995-02-10', TRUE, 1),
