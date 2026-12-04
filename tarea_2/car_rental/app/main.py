@@ -34,9 +34,7 @@ car_status_repo= CarStatusRepository(db_manager)
 @app.route("/users/", methods=["GET"])
 def get_users():
     try:
-        username = request.args.get("username", type=str)
-        print(f"Search by: {username}")
-        users = users_repo.get_all(username)
+        users = users_repo.get_list(request.args)
         return jsonify(users), 200
     
     except(ValueError, TypeError) as error:

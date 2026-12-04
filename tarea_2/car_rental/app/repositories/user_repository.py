@@ -4,6 +4,7 @@ from helpers.validations import *
 from helpers.sql_loader import load_sql
 from db import PgManager
 from models.user import User
+from helpers.sql_query_creator import build_filtered_query
 
 class UserRepository:
     db_manager: PgManager
@@ -88,18 +89,27 @@ class UserRepository:
         
         return created[0][0] if created else None
 
+    def get_list(self, request_arg: dict[str, str] | None = None):
+        base_query = load_sql("get_all_users.sql")
         
-    def get_all(self, username: str | None):
-        try:
-            if username == None:
-                query = load_sql("get_all_users.sql")
-                results = self.db_manager.execute_query(query)
-            else: 
-                query = load_sql("get_user_by_username.sql")
-                params = (username, )
-                results = self.db_manager.execute_query(query, params)
-                
-            formatted_results = [self._format_user(result) for result in results]
-            return formatted_results
-        except Exception as error:
-                raise SystemError("Error getting all users from the database", error)
+        ALLOWED_FILTERS = {
+            "id": "id",
+            "username": "username",
+            "email": "email",
+            "name": "name",
+            "last_name": "last_name",
+            "birthdate": "birthdate",
+            "user_status_id": "user_status_id",
+            "active_account": "active_account",
+        }
+        
+        query, params = build_filtered_query(
+            base_query=base_query,
+            filters=request_arg,
+            allowed_filters=ALLOWED_FILTERS,
+            placeholder="%s",  
+            order_by="ORDER BY id DESC"
+        )
+
+        results = self.db_manager.execute_query(query, params)
+        return [self._format_user(result) for result in results] 
