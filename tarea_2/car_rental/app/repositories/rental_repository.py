@@ -88,6 +88,7 @@ class RentalRepository:
         params = (description, description)
 
         result = self.db_manager.execute_query(query, params)
+        
 
         if not result:
             raise ValueError(f"No results returned when searching for status '{description}'")
