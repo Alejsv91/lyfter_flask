@@ -1,7 +1,7 @@
 WITH new_rental AS (
 	--Creating rental
-    INSERT INTO lyfter_car_rental.rentals (user_id, car_id, rental_status_id, expected_end_date)
-    VALUES (%s, %s, %s, %s) -- 1: user_id, 2: car_id, 3: rental_status_id, 4: expected_end_date
+    INSERT INTO lyfter_car_rental.rentals (user_id, car_id, rental_status_id, expected_rental_end_date)
+    VALUES (%s, %s, %s, %s) -- 1: user_id, 2: car_id, 3: rental_status_id, 4: expected_rental_end_date
     RETURNING id, car_id
 )
 -- Updating car status

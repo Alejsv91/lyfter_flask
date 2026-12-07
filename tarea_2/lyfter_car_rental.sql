@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS cars (
 );
 
 INSERT INTO cars (model_id, car_status_id)
-VALUES (1, 1), (2, 1), (3, 1);
+VALUES (1, 1), (2, 1), (3, 1), (1, 1), (2, 1), (3, 1);
 
 CREATE TABLE IF NOT EXISTS rental_statuses (
     id SERIAL PRIMARY KEY,
