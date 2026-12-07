@@ -43,8 +43,8 @@ CREATE TABLE IF NOT EXISTS models (
     make_id INTEGER NOT NULL REFERENCES makes(id) ON DELETE CASCADE
 );
 
-INSERT INTO models (model_name, fabrication_year, make_id)
-VALUES ('Corolla', 2025, 1);
+INSERT INTO models (model_name, frabrication_year, make_id)
+VALUES ('Yaris', 2026, 1), ('Tacoma', 2026, 1), ('Corolla', 2025, 1);
 
 CREATE TABLE IF NOT EXISTS car_statuses (
 id SERIAL PRIMARY KEY,
@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS cars (
     model_id INTEGER NOT NULL REFERENCES models(id) ON DELETE CASCADE,
 	car_status_id INTEGER NOT NULL REFERENCES car_statuses(id) ON DELETE CASCADE
 );
+
+INSERT INTO cars (model_id, car_status_id)
+VALUES (1, 1), (2, 1), (3, 1);
 
 CREATE TABLE IF NOT EXISTS rental_statuses (
     id SERIAL PRIMARY KEY,

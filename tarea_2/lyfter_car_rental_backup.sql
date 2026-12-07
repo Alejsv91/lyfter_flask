@@ -1,82 +1,13 @@
---
--- PostgreSQL database dump
---
-
-\restrict YI9H4Coq40NkS18m7avGlLaQLHrrAVqTe7ZE8aamTMmILgpMtOeLx9ahxoy6Tqs
-
--- Dumped from database version 14.19 (Homebrew)
--- Dumped by pg_dump version 18.6
-
--- Started on 2026-12-04 11:59:30 CST
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
---
--- TOC entry 7 (class 2615 OID 16434)
--- Name: lyfter_car_rental; Type: SCHEMA; Schema: -; Owner: alejandrosolanovega
---
 
 CREATE SCHEMA lyfter_car_rental;
 
 
-ALTER SCHEMA lyfter_car_rental OWNER TO alejandrosolanovega;
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
-
---
--- TOC entry 232 (class 1259 OID 16623)
--- Name: car_statuses; Type: TABLE; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
+--ALTER SCHEMA lyfter_car_rental OWNER TO alejandrosolanovega;
 
 CREATE TABLE lyfter_car_rental.car_statuses (
     id integer NOT NULL,
     description character varying(30) NOT NULL
 );
-
-
-ALTER TABLE lyfter_car_rental.car_statuses OWNER TO alejandrosolanovega;
-
---
--- TOC entry 231 (class 1259 OID 16622)
--- Name: car_statuses_id_seq; Type: SEQUENCE; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
-
-CREATE SEQUENCE lyfter_car_rental.car_statuses_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE lyfter_car_rental.car_statuses_id_seq OWNER TO alejandrosolanovega;
-
---
--- TOC entry 3894 (class 0 OID 0)
--- Dependencies: 231
--- Name: car_statuses_id_seq; Type: SEQUENCE OWNED BY; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
-
-ALTER SEQUENCE lyfter_car_rental.car_statuses_id_seq OWNED BY lyfter_car_rental.car_statuses.id;
-
-
---
--- TOC entry 226 (class 1259 OID 16550)
--- Name: cars; Type: TABLE; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
 
 CREATE TABLE lyfter_car_rental.cars (
     id integer NOT NULL,
@@ -84,38 +15,6 @@ CREATE TABLE lyfter_car_rental.cars (
     car_status_id integer NOT NULL
 );
 
-
-ALTER TABLE lyfter_car_rental.cars OWNER TO alejandrosolanovega;
-
---
--- TOC entry 225 (class 1259 OID 16549)
--- Name: cars_id_seq; Type: SEQUENCE; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
-
-CREATE SEQUENCE lyfter_car_rental.cars_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE lyfter_car_rental.cars_id_seq OWNER TO alejandrosolanovega;
-
---
--- TOC entry 3895 (class 0 OID 0)
--- Dependencies: 225
--- Name: cars_id_seq; Type: SEQUENCE OWNED BY; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
-
-ALTER SEQUENCE lyfter_car_rental.cars_id_seq OWNED BY lyfter_car_rental.cars.id;
-
-
---
--- TOC entry 228 (class 1259 OID 16562)
--- Name: rental_statuses; Type: TABLE; Schema: lyfter_car_rental; Owner: alejandrosolanovega
---
 
 CREATE TABLE lyfter_car_rental.rental_statuses (
     id integer NOT NULL,
