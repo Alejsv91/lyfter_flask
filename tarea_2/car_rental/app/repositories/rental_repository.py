@@ -16,9 +16,9 @@ class RentalRepository:
             "user_id": rental_record[1],
             "car_id": rental_record[2],
             "rental_status_id": rental_record[3],
-            "rental_start_date": rental_record[4],
+            "start_date": rental_record[4],
             "expected_rental_end_date": rental_record[5],
-            "rental_end_date": rental_record[6],
+            "end_date": rental_record[6],
         }
 
     def get_list(self, request_arg: dict[str, str] | None = None):
@@ -28,9 +28,9 @@ class RentalRepository:
             "id": "id",
             "user_id": "user_id",
             "car_id": "car_id",
-            "rental_start_date": "rental_start_date",
+            "start_date": "start_date",
             "expected_rental_end_date": "expected_rental_end_date",
-            "rental_end_date": "rental_end_date",
+            "end_date": "end_date",
             "rental_status_id": "rental_status_id",
         }
 
