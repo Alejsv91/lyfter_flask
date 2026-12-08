@@ -22,11 +22,11 @@ VALUES
 -- 2. Tabla de Direcciones (Todas obligatoriamente con usuario)
 CREATE TABLE IF NOT EXISTS addresses (
     id SERIAL PRIMARY KEY,
-    address VARCHAR(200) NOT NULL,
+    description VARCHAR(200) NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
 );
 
-INSERT INTO addresses (address, user_id)
+INSERT INTO addresses (description, user_id)
 VALUES 
     ('San Juan, calle 1', 1), 
     ('San José, San Pedro', 2), 

@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 # Busca 'local.env' en la carpeta padre de 'db/' (es decir, en 'app/local.env')
 env_path = Path(__file__).resolve().parent.parent / "local.env"
@@ -14,17 +15,14 @@ DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME")
 DB_SCHEMA = os.getenv("DB_SCHEMA", "lyfter_tarea_tres")
 
-# Imprime esto temporalmente para verificar que leyó el archivo
-print(f"Intentando conectar como: {DB_USER} a la BD: {DB_NAME}")
-
 DB_URI = f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
+# Pasamos el search_path usando tu variable DB_SCHEMA
+engine = create_engine(
+    DB_URI,
+    echo=True,
+    connect_args={"options": f"-c search_path={DB_SCHEMA}"}
+)
 
-engine = create_engine(DB_URI, echo=True)
-
-try:
-    connection = engine.connect()
-    print("Connection successful!")
-    connection.close()  # Cerramos la conexion cuando terminamos
-except Exception as e:
-    print("Connection failed:", e)
+# Fábrica de sesiones para tus repositorios
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
