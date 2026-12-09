@@ -4,6 +4,12 @@ from db.models import User
 from sqlalchemy import select
 
 class UserRepository:
+    def to_dict(self, user) -> dict:
+        return {
+            "id": user.id,
+            "full_name": user.full_name    
+        }
+        
     def create_user(self, full_name: str) -> User | None:
         with SessionLocal() as session:
             try:
@@ -20,7 +26,9 @@ class UserRepository:
     def get_all_users(self) -> list[User]:
         with SessionLocal() as session:
             stmt = select(User).order_by(User.id)
-            return list(session.scalars(stmt).all())
+            users =  list(session.scalars(stmt).all())
+            users_data = [self.to_dict(user) for user in users]
+            return users_data
         
     def update_user(self, user_id: int, new_full_name: str) -> User | None:
         with SessionLocal() as session:
