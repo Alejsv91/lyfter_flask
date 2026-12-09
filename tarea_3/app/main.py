@@ -17,11 +17,14 @@ def create_user():
 @app.route("/users", methods=['GET'])
 def get_users():
     try:
-        json_body_request = request.json
-        users = users_repo.get_all_users()
+        users = users_repo.get_all_users(request.args.to_dict())
         return jsonify(message= users), 200
 
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
     except Exception as error:
-        return jsonify(message= f"An error happended: {error}"), 500
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+    
         
         

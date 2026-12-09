@@ -2,6 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from db.database import SessionLocal
 from db.models import User
 from sqlalchemy import select
+from helpers.queries_helper import apply_filters
 
 class UserRepository:
     def to_dict(self, user) -> dict:
@@ -23,9 +24,20 @@ class UserRepository:
                 session.rollback()
                 print(f"Error when try to create user: {e}")
                 
-    def get_all_users(self) -> list[User]:
+    def get_all_users(self, filters: dict[str, str]) -> list[User]:
+        ALLOWED_FILTERS = {
+            "id": (User.id, int),
+            "full_name": (User.full_name, str),
+        }
+        
         with SessionLocal() as session:
-            stmt = select(User).order_by(User.id)
+            if not filters:
+                stmt = select(User).order_by(User.id)
+            else:
+                stmt = apply_filters(ALLOWED_FILTERS, filters, User)
+                
+            stmt.order_by(User.id)
+            
             users =  list(session.scalars(stmt).all())
             users_data = [self.to_dict(user) for user in users]
             return users_data
