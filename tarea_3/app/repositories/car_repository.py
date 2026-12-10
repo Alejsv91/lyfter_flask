@@ -3,6 +3,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from db.models import Car
 from typing import Any
 from sqlalchemy import select
+from helpers.queries_helper import apply_filters
 
 class CarRepository:
     def to_dict(self, car: Car) -> dict:
@@ -38,12 +39,22 @@ class CarRepository:
                 session.rollback()
                 raise
             
-    def get_user_lits(self):
+    def get_user_lits(self, filters: dict[str, any]):
+        ALLOWED_FILTERS = {
+            "id": (Car.id, int),
+            "license_plate": (Car.license_plate, str),
+            "user_id": (Car.user_id)
+        }
+        
         with SessionLocal() as session:
-            stmt = select(Car)
+            if not filters:
+                stmt = select(Car)
+            else:
+                stmt = apply_filters(ALLOWED_FILTERS, filters, Car)
             
             stmt.order_by(Car.id)
             
             cars = list(session.scalars(stmt).all())
             cars_data =  [self.to_dict(car) for car in cars]
+            
             return cars_data

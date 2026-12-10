@@ -10,7 +10,7 @@ def apply_filters(
     
     for key, value in filters_from_request.items():
         if key not in allowed_filters or value in (None, ""):
-            continue
+            raise ValueError(f"the filter: {key} is not valid")
             
         column, expected_type = allowed_filters[key]
 

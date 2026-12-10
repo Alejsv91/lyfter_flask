@@ -30,8 +30,9 @@ def create_car():
 @app.route("/cars", methods=["GET"])
 def get_cars():
     try:    
-        cars = cars_repo.get_user_lits()
+        cars = cars_repo.get_user_lits(request.args.to_dict())
         return jsonify(message=cars), 200
+    
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
