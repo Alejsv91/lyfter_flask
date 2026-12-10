@@ -95,4 +95,20 @@ class CarRepository:
             except SQLAlchemyError:
                 session.rollback()
                 raise
+            
+    def delete_car(self, car_id: int) -> bool:
+        with SessionLocal() as session:
+            try:
+                car = session.get(Car, car_id)
+                if not car:
+                    raise ValueError(f"car id: {car_id} not found!")
+                
+                session.delete(car)
+                session.commit()
+                return True
+            
+            except SQLAlchemyError as e:
+                session.rollback()
+                raise
+                    
 
