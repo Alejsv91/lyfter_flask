@@ -3,7 +3,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from db.models import Car
 from typing import Any
 from sqlalchemy import select
-from helpers.queries_helper import apply_filters
+from helpers.queries_helper import apply_filters, apply_update_fields
 
 class CarRepository:
     def to_dict(self, car: Car) -> dict:
@@ -12,6 +12,16 @@ class CarRepository:
             "license_plate": car.license_plate,
             "user_id": car.user_id            
         }
+        
+    def get_car_by_id(self, id: int) -> Car:
+        with SessionLocal() as session:
+            stmt = select(Car).where(Car.id == id)
+            car: Car = session.scalar(stmt)
+            
+            if car is None:
+                raise ValueError(f"Car id: {id} not found")
+            
+            return car
         
     def create_car(self, json_body: dict[str, Any]) -> dict[str, Any]:
         license_plate = json_body.get("license_plate")
@@ -58,3 +68,31 @@ class CarRepository:
             cars_data =  [self.to_dict(car) for car in cars]
             
             return cars_data
+        
+    def update_car_by_id(self, car_id: int, json_body: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(json_body, dict):
+            raise ValueError("Body should be a dictionary")
+
+        ALLOWED_FIELDS = {
+            "license_plate": str,
+            "user_id": int
+        }
+
+        with SessionLocal() as session:
+            try:
+                stmt = select(Car).where(Car.id == int(car_id))
+                car = session.scalar(stmt)
+
+                if car is None:
+                    raise LookupError(f"Car with id {car_id} not found")
+
+                apply_update_fields(ALLOWED_FIELDS, json_body, car)
+                session.commit()
+                session.refresh(car)
+
+                return self.to_dict(car)
+
+            except SQLAlchemyError:
+                session.rollback()
+                raise
+

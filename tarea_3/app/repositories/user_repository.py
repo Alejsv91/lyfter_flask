@@ -25,12 +25,15 @@ class UserRepository:
                 raise
             
     def get_user_by_id(self, id: int) -> User:
+        if not isinstance(id, int):
+            raise ValueError("User id should be int type")
+        
         with SessionLocal() as session:
             stmt = select(User).where(User.id == int(id))
             user: User = session.scalar(stmt)
             
             if user is None:
-                raise ValueError(f"User id:{id} not found")
+                raise ValueError(f"User id: {id} not found")
             
             return user
                 
@@ -55,7 +58,7 @@ class UserRepository:
         
     def update_user(self, user_id: int, json_body: dict[str, any]) -> dict [str, any] | None:
         if not isinstance(json_body, dict):
-            raise ValueError("body should be an object")
+            raise ValueError("body should be an dictionary")
         
         if not isinstance(user_id, int):
             raise ValueError("User id should be and int")
@@ -72,11 +75,8 @@ class UserRepository:
                 
                 apply_update_fields(ALLOWED_FIELDS, json_body, user)
                 
-                print('Commit changes')
                 session.commit()
-                print('refresh user')
                 session.refresh(user)
-                print("User updated")
                 return self.to_dict(user)
             
         except Exception:

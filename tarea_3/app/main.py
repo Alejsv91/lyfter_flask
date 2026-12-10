@@ -38,6 +38,26 @@ def get_cars():
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+    
+@app.route("/cars/<int:car_id>", methods=["PATCH"])
+def update_car(car_id: int):
+    try:    
+        
+        json_body = request.get_json(silent=True) or {}
+        user_id = json_body.get("user_id")
+        
+        if(user_id):
+            users_repo.get_user_by_id(user_id)
+            
+        result = cars_repo.update_car_by_id(car_id, json_body)
+        return jsonify(message=f"car updated: {result}")
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+    
 
 
 # --------- Users --------- 
