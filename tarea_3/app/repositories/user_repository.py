@@ -2,7 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from db.database import SessionLocal
 from db.models import User
 from sqlalchemy import select
-from helpers.queries_helper import apply_filters
+from helpers.queries_helper import apply_filters, apply_update_fields
 
 class UserRepository:
     def to_dict(self, user) -> dict:
@@ -22,7 +22,7 @@ class UserRepository:
     
             except SQLAlchemyError as e:
                 session.rollback()
-                print(f"Error when try to create user: {e}")
+                raise
                 
     def get_all_users(self, filters: dict[str, str]) -> list[User]:
         ALLOWED_FILTERS = {
@@ -42,19 +42,36 @@ class UserRepository:
             users_data = [self.to_dict(user) for user in users]
             return users_data
         
-    def update_user(self, user_id: int, new_full_name: str) -> User | None:
-        with SessionLocal() as session:
-            try:
+    def update_user(self, user_id: int, json_body: dict[str, any]) -> dict [str, any] | None:
+        if not isinstance(json_body, dict):
+            raise ValueError("body should be an object")
+        
+        if not isinstance(user_id, int):
+            raise ValueError("User id should be and int")
+        
+        ALLOWED_FIELDS = {
+            "full_name": str
+        }
+        
+        try:
+            with SessionLocal() as session:
                 user = session.get(User, user_id)
                 if not user:
-                    print(f"User id: {user_id} not found")
-                    return None
+                    raise ValueError(f"User with id {id} is not registered in our database")
                 
-            except SQLAlchemyError as e:
-                session.rollback()
-                print(f"Error when try to update the user: {e}")
-                return None
+                apply_update_fields(ALLOWED_FIELDS, json_body, user)
+                
+                print('Commit changes')
+                session.commit()
+                print('refresh user')
+                session.refresh(user)
+                print("User updated")
+                return self.to_dict(user)
             
+        except Exception:
+            session.rollback()
+            raise
+                        
     def delete_user(self, user_id: int) -> bool:
         with SessionLocal() as session:
             try:
@@ -69,7 +86,6 @@ class UserRepository:
             
             except SQLAlchemyError as e:
                 session.rollback()
-                print(f"Error when try to delete the user: {e}")
-                return False
+                raise
                         
         

@@ -35,3 +35,30 @@ def apply_filters(
             raise ValueError(f"Filter '{key}' should be {expected_type.__name__} type.")
             
     return stmt
+
+def apply_update_fields(
+    allowed_fields: dict[str, type],
+    json_body: dict[str, Any],
+    model: Any
+) -> Any:
+    updated = False
+
+    for field, value in json_body.items():
+        if field not in allowed_fields:
+            raise ValueError(f"Field '{field}' is not allowed to update")
+
+        if value is None or (isinstance(value, str) and not value.strip()):
+            raise ValueError(f"Field value '{field}' should not be empty")
+
+        expected_type = allowed_fields[field]
+        if not isinstance(value, expected_type):
+            raise ValueError(f"Field '{field}' should be type {expected_type.__name__}")
+
+        setattr(model, field, value)
+        print(f"Updating {model} on field: {field} with value :{value}")
+        updated = True
+
+    if not updated:
+        raise ValueError("No valid values to update")
+
+    return model

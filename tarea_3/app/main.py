@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 from repositories.user_repository import UserRepository
+from sqlalchemy.exc import SQLAlchemyError
 
 app = Flask(__name__)
 
@@ -11,20 +12,48 @@ def create_user():
         json_body_request = request.json
         new_user = users_repo.create_user(json_body_request['full_name'])
         return jsonify(message=f"New user created id: {new_user.id}, full name: {new_user.full_name}"), 201
-    except:
-        return jsonify(message=f"An internal error happened")
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
 
 @app.route("/users", methods=['GET'])
 def get_users():
     try:
         users = users_repo.get_all_users(request.args.to_dict())
         return jsonify(message= users), 200
-
+    
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
-    except Exception as error:
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+
+@app.route("/users/<int:user_id>", methods=["PATCH"])
+def update_user(user_id: int):
+    try:
+        json_body = request.get_json(silent=True) or {}
+        
+        updated_user = users_repo.update_user(user_id, json_body)
+        
+        return jsonify(user=updated_user), 200
+        
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
     
-        
-        
+@app.route("/users/<int:user_id>", methods=["DELETE"])
+def delete_user(user_id: int):
+    try:
+        users_repo.delete_user(user_id)
+        return jsonify(message=f"User {user_id} deleted")
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+    
