@@ -27,6 +27,17 @@ def create_car():
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
 
+@app.route("/cars", methods=["GET"])
+def get_cars():
+    try:    
+        cars = cars_repo.get_user_lits()
+        return jsonify(message=cars), 200
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+
 
 # --------- Users --------- 
 

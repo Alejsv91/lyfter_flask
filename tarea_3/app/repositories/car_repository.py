@@ -2,8 +2,16 @@ from db.database import SessionLocal
 from sqlalchemy.exc import SQLAlchemyError
 from db.models import Car
 from typing import Any
+from sqlalchemy import select
 
 class CarRepository:
+    def to_dict(self, car: Car) -> dict:
+        return {
+            "id": car.id,
+            "license_plate": car.license_plate,
+            "user_id": car.user_id            
+        }
+        
     def create_car(self, json_body: dict[str, Any]) -> dict[str, Any]:
         license_plate = json_body.get("license_plate")
         user_id = json_body.get("user_id")
@@ -24,12 +32,18 @@ class CarRepository:
                 session.commit()
                 session.refresh(new_car)
 
-                return {
-                    "id": new_car.id,
-                    "license_plate": new_car.license_plate,
-                    "user_id": new_car.user_id
-                }
+                return self.to_dict(new_car)
                 
             except SQLAlchemyError:
                 session.rollback()
                 raise
+            
+    def get_user_lits(self):
+        with SessionLocal() as session:
+            stmt = select(Car)
+            
+            stmt.order_by(Car.id)
+            
+            cars = list(session.scalars(stmt).all())
+            cars_data =  [self.to_dict(car) for car in cars]
+            return cars_data
