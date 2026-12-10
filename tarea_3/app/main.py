@@ -1,10 +1,34 @@
 from flask import Flask, request, jsonify
 from repositories.user_repository import UserRepository
+from repositories.car_repository import CarRepository
 from sqlalchemy.exc import SQLAlchemyError
 
 app = Flask(__name__)
 
 users_repo = UserRepository()
+cars_repo = CarRepository()
+
+# --------- Cars --------- 
+@app.route("/cars", methods=["POST"])
+def create_car():
+    try:
+        json_body = request.get_json(silent=True) or {}
+        user_id = json_body.get('user_id')
+        
+        if user_id:
+            users_repo.get_user_by_id(user_id)
+            
+        new_car = cars_repo.create_car(json_body)
+        return jsonify(message=f"New car created. {new_car}")
+            
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+
+
+# --------- Users --------- 
 
 @app.route('/users', methods=['POST'])
 def create_user():

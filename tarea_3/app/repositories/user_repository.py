@@ -23,6 +23,16 @@ class UserRepository:
             except SQLAlchemyError as e:
                 session.rollback()
                 raise
+            
+    def get_user_by_id(self, id: int) -> User:
+        with SessionLocal() as session:
+            stmt = select(User).where(User.id == int(id))
+            user: User = session.scalar(stmt)
+            
+            if user is None:
+                raise ValueError(f"User id:{id} not found")
+            
+            return user
                 
     def get_all_users(self, filters: dict[str, str]) -> list[User]:
         ALLOWED_FILTERS = {
@@ -40,6 +50,7 @@ class UserRepository:
             
             users =  list(session.scalars(stmt).all())
             users_data = [self.to_dict(user) for user in users]
+            print(f"user_data {users_data[0]}")
             return users_data
         
     def update_user(self, user_id: int, json_body: dict[str, any]) -> dict [str, any] | None:
