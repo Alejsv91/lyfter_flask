@@ -49,11 +49,11 @@ class CarRepository:
                 session.rollback()
                 raise
             
-    def get_user_lists(self, filters: dict[str, any]):
+    def get_cars(self, filters: dict[str, any]):
         ALLOWED_FILTERS = {
             "id": (Car.id, int),
             "license_plate": (Car.license_plate, str),
-            "user_id": (Car.user_id)
+            "user_id": (Car.user_id, int)
         }
         
         with SessionLocal() as session:

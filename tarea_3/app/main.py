@@ -71,9 +71,6 @@ def delete_address(address_id: int):
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
      
-        
-        
-
 # --------- Cars --------- 
 @app.route("/cars", methods=["POST"])
 def create_car():
@@ -96,7 +93,7 @@ def create_car():
 @app.route("/cars", methods=["GET"])
 def get_cars():
     try:    
-        cars = cars_repo.get_user_lists(request.args.to_dict())
+        cars = cars_repo.get_cars(request.args.to_dict())
         return jsonify(message=cars), 200
     
     except(ValueError, TypeError) as error:
@@ -154,7 +151,7 @@ def create_user():
 @app.route("/users", methods=['GET'])
 def get_users():
     try:
-        users = users_repo.get_all_users(request.args.to_dict())
+        users = users_repo.get_users(request.args.to_dict())
         return jsonify(message= users), 200
     
     except(ValueError, TypeError) as error:

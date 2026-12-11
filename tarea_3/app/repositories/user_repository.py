@@ -37,7 +37,7 @@ class UserRepository:
             
             return user
                 
-    def get_all_users(self, filters: dict[str, str]) -> list[User]:
+    def get_users(self, filters: dict[str, str]) -> list[User]:
         ALLOWED_FILTERS = {
             "id": (User.id, int),
             "full_name": (User.full_name, str),
@@ -53,7 +53,6 @@ class UserRepository:
             
             users =  list(session.scalars(stmt).all())
             users_data = [self.to_dict(user) for user in users]
-            print(f"user_data {users_data[0]}")
             return users_data
         
     def update_user(self, user_id: int, json_body: dict[str, any]) -> dict [str, any] | None:

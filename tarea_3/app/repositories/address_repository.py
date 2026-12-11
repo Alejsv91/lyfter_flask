@@ -41,7 +41,7 @@ class AddressRepository:
         ALLOWED_FILTERS = {
             "id": (Address.id, int),
             "description": (Address.description, str),
-            "user_id": (Address.id, int)
+            "user_id": (Address.user_id, int)
         }
         
         with SessionLocal() as session:
