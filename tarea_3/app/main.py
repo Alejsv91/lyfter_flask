@@ -62,7 +62,8 @@ def update_address(address_id: int):
 @app.route("/addresses/<int:address_id>", methods=["DELETE"])
 def delete_address(address_id: int):
     try:
-        pass
+        addresses_repo.delete_address(address_id)
+        return jsonify(f"Address id {address_id} deleted!"), 200
            
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     

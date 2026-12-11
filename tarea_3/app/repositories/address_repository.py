@@ -86,3 +86,20 @@ class AddressRepository:
                 session.rollback()
                 raise
     
+    def delete_address(self, address_id: int) -> bool:
+        with SessionLocal() as session:
+            try:
+                address = session.get(Address, address_id)
+                
+                if not address:
+                    raise ValueError(f"Address id: {address_id} not found!")
+                
+                session.delete(address)
+                session.commit()
+                return True
+                
+            except SQLAlchemyError as e:
+                session.rollback()
+                raise
+            
+    
