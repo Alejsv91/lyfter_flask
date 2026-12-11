@@ -50,7 +50,7 @@ class AddressRepository:
             else:
                 stmt = apply_filters(ALLOWED_FILTERS, filters, Address)
                 
-            stmt.order_by(Address.id)
+            stmt = stmt.order_by(Address.id)
             
             addresses = list(session.scalars(stmt).all())
             addresses_data = [self.to_dict(address) for address in addresses]

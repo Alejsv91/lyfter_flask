@@ -49,7 +49,7 @@ class UserRepository:
             else:
                 stmt = apply_filters(ALLOWED_FILTERS, filters, User)
                 
-            stmt.order_by(User.id)
+            stmt = stmt.order_by(User.id)
             
             users =  list(session.scalars(stmt).all())
             users_data = [self.to_dict(user) for user in users]

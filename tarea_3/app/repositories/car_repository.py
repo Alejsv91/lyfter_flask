@@ -62,7 +62,7 @@ class CarRepository:
             else:
                 stmt = apply_filters(ALLOWED_FILTERS, filters, Car)
             
-            stmt.order_by(Car.id)
+            stmt = stmt.order_by(Car.id)
             
             cars = list(session.scalars(stmt).all())
             cars_data =  [self.to_dict(car) for car in cars]
