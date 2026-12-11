@@ -1,12 +1,77 @@
 from flask import Flask, request, jsonify
 from repositories.user_repository import UserRepository
 from repositories.car_repository import CarRepository
+from repositories.address_repository import AddressRepository
 from sqlalchemy.exc import SQLAlchemyError
 
 app = Flask(__name__)
 
 users_repo = UserRepository()
 cars_repo = CarRepository()
+addresses_repo = AddressRepository()
+
+
+# --------- Addresses --------- 
+@app.route("/addresses", methods=["POST"])
+def create_address():
+    try:
+        json_body = request.get_json(silent=True) or {}
+        user_id = json_body.get('user_id')
+        
+        users_repo.get_user_by_id(user_id)
+            
+        new_address = addresses_repo.create_address(json_body)
+        return jsonify(message=f"New address created {new_address}")
+            
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to create address: {str(error)}"}), 500
+
+@app.route("/addresses", methods=["GET"])
+def get_addresses():
+    try:
+        adressses = addresses_repo.get_addresses(request.args.to_dict())
+        return jsonify(message=adressses), 200
+            
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+
+@app.route("/addresses/<int:address_id>", methods=["PATCH"])
+def update_address(address_id: int):
+    try:
+        json_body = request.get_json(silent=True) or {}
+        user_id = json_body.get("user_id")
+        
+        if(user_id):
+            users_repo.get_user_by_id(user_id)
+        
+        result = addresses_repo.update_address_by_id(address_id, json_body)
+        return jsonify(message=f"Address updated: {result}")
+         
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+
+@app.route("/addresses/<int:address_id>", methods=["DELETE"])
+def delete_address(address_id: int):
+    try:
+        pass
+           
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to get Users: {str(error)}"}), 500
+     
+        
+        
 
 # --------- Cars --------- 
 @app.route("/cars", methods=["POST"])
@@ -30,7 +95,7 @@ def create_car():
 @app.route("/cars", methods=["GET"])
 def get_cars():
     try:    
-        cars = cars_repo.get_user_lits(request.args.to_dict())
+        cars = cars_repo.get_user_lists(request.args.to_dict())
         return jsonify(message=cars), 200
     
     except(ValueError, TypeError) as error:

@@ -88,8 +88,7 @@ class UserRepository:
             try:
                 user = session.get(User, user_id)
                 if not user:
-                    print(f"User id: {user_id} not found")
-                    return False
+                    raise ValueError (f"User id: {user_id} not found")
                 
                 session.delete(user)
                 session.commit()

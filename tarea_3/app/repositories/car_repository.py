@@ -49,7 +49,7 @@ class CarRepository:
                 session.rollback()
                 raise
             
-    def get_user_lits(self, filters: dict[str, any]):
+    def get_user_lists(self, filters: dict[str, any]):
         ALLOWED_FILTERS = {
             "id": (Car.id, int),
             "license_plate": (Car.license_plate, str),
@@ -84,7 +84,7 @@ class CarRepository:
                 car = session.scalar(stmt)
 
                 if car is None:
-                    raise LookupError(f"Car with id {car_id} not found")
+                    raise ValueError(f"Car with id {car_id} not found")
 
                 apply_update_fields(ALLOWED_FIELDS, json_body, car)
                 session.commit()
