@@ -1,6 +1,6 @@
 from sqlalchemy import insert, select
 
-from db import engine, user_table
+from db import engine, user_table, role_table
 
 
 class UserRepository:
@@ -32,6 +32,21 @@ class UserRepository:
         with self.engine.connect() as conn:
             result = conn.execute(stmt)
             return result.first()
+        
+    def get_with_role(self, user_id):
+        stmt = (
+            select(
+                user_table.c.id,
+                user_table.c.email,
+                user_table.c.role_id,
+                role_table.c.description.label("role_description")
+            ).select_from(
+                user_table.join(role_table, user_table.c.role_id == role_table.c.id)
+            )
+            .where(user_table.c.id == user_id)
+        )
+        with self.engine.connect() as conn:
+            return conn.execute(stmt).first() 
 
 
 user_repository = UserRepository(engine)

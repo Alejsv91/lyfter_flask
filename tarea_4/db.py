@@ -31,7 +31,7 @@ engine = create_engine(DB_URI)
 
 metadata_obj = MetaData(schema=schema_name)
 
-roles = Table(
+role_table = Table(
     "roles",
     metadata_obj,
     Column("id", Integer, primary_key=True),
@@ -47,7 +47,7 @@ user_table = Table(
     Column("role_id", Integer, ForeignKey("roles.id"), nullable=False),
 )
 
-invoices = Table(
+invoice_table = Table(
     "invoices",
     metadata_obj,
     Column("id", Integer, primary_key=True),
@@ -61,7 +61,7 @@ invoices = Table(
     Column("total", DECIMAL(10, 2), nullable=False, server_default="0.00"),
 )
 
-products = Table(
+product_table = Table(
     "products",
     metadata_obj,
     Column("id", Integer, primary_key=True),
@@ -76,7 +76,7 @@ products = Table(
     Column("quantity", Integer, nullable=False),
 )
 
-product_invoice = Table(
+product_invoice_table = Table(
     "product_invoice",
     metadata_obj,
     Column("id", Integer, primary_key=True),

@@ -5,6 +5,7 @@ from jwt_manager import JWTManager
 from sqlalchemy.exc import SQLAlchemyError
 from pathlib import Path
 from jwt_manager import JWTManager
+from auth_middleware import require_roles
 
 app = Flask("user-service")
 
@@ -25,8 +26,18 @@ jwt_manager = JWTManager(
     access_expiration=900,
     refresh_expiration=604800,
 )
-
-
+# products
+@app.route("/products", methods=["POST"])
+@require_roles(jwt_manager, "admin")
+def create_product():
+    try:
+        
+        return jsonify(message="working")
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to create a product: {str(error)}"}), 500
 
 @app.route("/liveness")
 def liveness():
@@ -88,7 +99,7 @@ def me():
     if decoded is None:
         return jsonify(error="Invalid or expired access token"), 401
 
-    user = user_repository.get_by_id(decoded["id"])
+    user: User = user_repository.get_by_id(decoded["id"])
     if user is None:
         return jsonify(error="User not found"), 404
 
