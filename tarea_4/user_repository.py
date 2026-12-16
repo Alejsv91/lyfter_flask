@@ -7,10 +7,10 @@ class UserRepository:
     def __init__(self, engine):
         self.engine = engine
 
-    def create(self, username, password):
+    def create(self, email:str, password_hash: str, role_id:int):
         stmt = (
             insert(user_table)
-            .values(username=username, password=password)
+            .values(email=email, password_hash=password_hash, role_id=role_id)
             .returning(user_table.c.id)
         )
         with self.engine.connect() as conn:
@@ -18,10 +18,10 @@ class UserRepository:
             conn.commit()
         return result.first()
 
-    def get_by_credentials(self, username, password):
+    def get_by_credentials(self, email, password_hash):
         stmt = select(user_table).where(
-            user_table.c.username == username,
-            user_table.c.password == password,
+            user_table.c.email == email,
+            user_table.c.password_hash == password_hash,
         )
         with self.engine.connect() as conn:
             result = conn.execute(stmt)

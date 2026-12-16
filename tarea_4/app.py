@@ -2,56 +2,80 @@ from flask import Flask, request, jsonify
 
 from user_repository import user_repository
 from jwt_manager import JWTManager
-
-ACCESS_TOKEN_EXPIRATION = 60 * 15  # 15 minutos
-REFRESH_TOKEN_EXPIRATION = 60 * 60 * 24 * 7  # 7 días
+from sqlalchemy.exc import SQLAlchemyError
+from pathlib import Path
+from jwt_manager import JWTManager
 
 app = Flask("user-service")
 
+# Obtiene la carpeta donde vive este archivo Python, sin importar desde dónde ejecutes Flask
+BASE_DIR = Path(__file__).resolve().parent
+
+# Lee el texto completo del archivo privado (PyJWT necesita el contenido PEM, no la ruta)
+PRIVATE_KEY = (BASE_DIR / "keys" / "private.pem").read_text(encoding="utf-8")
+
+# Lee el texto completo del archivo público para verificar firmas
+PUBLIC_KEY = (BASE_DIR / "keys" / "public.pem").read_text(encoding="utf-8")
+
+# Crea la instancia compartida de JWTManager con ambas llaves y sus tiempos en segundos
 jwt_manager = JWTManager(
-    secret="trespatitos",
-    algorithm="HS256",
-    access_expiration=ACCESS_TOKEN_EXPIRATION,
-    refresh_expiration=REFRESH_TOKEN_EXPIRATION,
+    private_key=PRIVATE_KEY,
+    public_key=PUBLIC_KEY,
+    algorithm="RS256",
+    access_expiration=900,
+    refresh_expiration=604800,
 )
+
 
 
 @app.route("/liveness")
 def liveness():
     return jsonify(message="Service is running")
 
-
 @app.route("/register", methods=["POST"])
 def register():
-    data = request.get_json()
-    username = data.get("username")
-    password = data.get("password")
+    try:
+        data = request.get_json()
+        email = data.get("email")
+        password_hash = data.get("password_hash")
+        role_id = data.get("role_id")
 
-    if username is None or password is None:
-        return jsonify(error="Username and password are required"), 400
+        if email is None or password_hash is None or role_id is None:
+            return jsonify(error="email, password and role_id are required"), 400
 
-    new_user = user_repository.create(username, password)
-    access_token, refresh_token = jwt_manager.generate_tokens(new_user.id)
+        new_user = user_repository.create(email, password_hash, role_id)
+        access_token, refresh_token = jwt_manager.generate_tokens(new_user.id)
 
-    return jsonify(access_token=access_token, refresh_token=refresh_token), 201
-
+        return jsonify(access_token=access_token, refresh_token=refresh_token), 201
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
 
 @app.route("/login", methods=["POST"])
 def login():
-    data = request.get_json()
-    username = data.get("username")
-    password = data.get("password")
+    try:
+        data = request.get_json()
+        email = data.get("email")
+        password_hash = data.get("password_hash")
 
-    if username is None or password is None:
-        return jsonify(error="Username and password are required"), 400
+        if email is None or password_hash is None:
+            return jsonify(error="email and password_hash are required"), 400
 
-    user = user_repository.get_by_credentials(username, password)
-    if user is None:
-        return jsonify(error="Invalid username or password"), 401
+        user = user_repository.get_by_credentials(email, password_hash)
+        if user is None:
+            return jsonify(error="Invalid username or password"), 401
 
-    access_token, refresh_token = jwt_manager.generate_tokens(user.id)
-    return jsonify(access_token=access_token, refresh_token=refresh_token)
-
+        access_token, refresh_token = jwt_manager.generate_tokens(user.id)
+        return jsonify(access_token=access_token, refresh_token=refresh_token)
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
 
 @app.route("/me")
 def me():
@@ -68,7 +92,7 @@ def me():
     if user is None:
         return jsonify(error="User not found"), 404
 
-    return jsonify(id=user.id, username=user.username)
+    return jsonify(id=user.id, username=user.email)
 
 
 @app.route("/refresh", methods=["POST"])
