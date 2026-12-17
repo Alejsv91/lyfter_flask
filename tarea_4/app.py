@@ -8,6 +8,7 @@ from pathlib import Path
 from jwt_manager import JWTManager
 from auth_middleware import require_roles
 from utils.validations import require_float, require_int, require_str
+from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS
 
 app = Flask("user-service")
 
@@ -46,6 +47,21 @@ def create_product():
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a product: {str(error)}"}), 500
+
+@app.route("/products", methods=["GET"])
+@require_roles(jwt_manager, "admin")
+def get_products():
+    try:
+        filters = parse_query_filters(request.args, PRODUCT_FILTER_PARSERS)
+        products = product_repository.get_products(filters=filters)
+        return jsonify(message=products), 200
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+    except SQLAlchemyError as error:
+        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+    except Exception as error:
+        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+        
 
 # auth
 @app.route("/liveness")

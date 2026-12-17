@@ -23,6 +23,7 @@ class UserRepository:
             user_table.c.email == email,
             user_table.c.password_hash == password_hash,
         )
+        
         with self.engine.connect() as conn:
             result = conn.execute(stmt)
             return result.first()

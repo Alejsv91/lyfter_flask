@@ -14,6 +14,7 @@ from sqlalchemy import (
     create_engine,
     func,
     select,
+    Engine
 )
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.schema import CreateSchema
@@ -27,7 +28,7 @@ DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 DB_URI = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@localhost:5432/postgres"
-engine = create_engine(DB_URI)
+engine: Engine = create_engine(DB_URI)
 
 metadata_obj = MetaData(schema=schema_name)
 
