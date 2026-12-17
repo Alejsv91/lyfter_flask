@@ -1,11 +1,13 @@
 from flask import Flask, request, jsonify
 
-from user_repository import user_repository
+from repositories.user_repository import user_repository
+from repositories.product_repository import product_repository
 from jwt_manager import JWTManager
 from sqlalchemy.exc import SQLAlchemyError
 from pathlib import Path
 from jwt_manager import JWTManager
 from auth_middleware import require_roles
+from utils.validations import require_float, require_int, require_str
 
 app = Flask("user-service")
 
@@ -31,14 +33,21 @@ jwt_manager = JWTManager(
 @require_roles(jwt_manager, "admin")
 def create_product():
     try:
+        data = request.get_json()
+        name = require_str(data.get("name"), "name")
+        price = require_float(data.get("price"), "price")
+        quantity = require_int(data.get("quantity"), "quantity")
         
-        return jsonify(message="working")
+        new_product = product_repository.create_product(name, price, quantity)
+        return jsonify(message=f"new product added! Product id: {new_product}")
+        
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a product: {str(error)}"}), 500
 
+# auth
 @app.route("/liveness")
 def liveness():
     return jsonify(message="Service is running")

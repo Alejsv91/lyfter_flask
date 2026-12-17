@@ -1,7 +1,7 @@
 from functools import wraps
 from flask import g, jsonify, request
 
-from user_repository import user_repository
+from repositories.user_repository import user_repository
 
 
 def require_roles(jwt_manager, *allowed_roles):
