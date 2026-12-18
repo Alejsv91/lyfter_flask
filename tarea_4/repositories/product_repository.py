@@ -1,6 +1,6 @@
 from decimal import Decimal
 from typing import Any
-from sqlalchemy import Engine, insert, select
+from sqlalchemy import Engine, insert, select, delete
 from sqlalchemy.exc import SQLAlchemyError
 from db import product_table, engine
 from utils.query_filters import add_filters
@@ -67,6 +67,27 @@ class ProductRepository:
                 return dict(updated_row)
         except SQLAlchemyError:
             raise
-
+    
+    def delete_product(self, product_id: int) -> bool:
+        require_int(product_id,"product_id")
+        
+        stmt = (
+            delete(product_table)
+            .where(product_table.c.id == product_id)
+            .returning(product_table.c.id)
+        )
+        
+        try: 
+            with self.engine.begin() as conn:
+                result = conn.execute(stmt)
+                deleted_id = result.scalar_one_or_none()
+                
+                if deleted_id is None:
+                    raise ValueError(f"Product with id {product_id} not found")
+            
+            return True
+        
+        except SQLAlchemyError:
+            raise
 
 product_repository = ProductRepository(engine)

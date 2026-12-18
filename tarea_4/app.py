@@ -12,16 +12,10 @@ from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS
 
 app = Flask("user-service")
 
-# Obtiene la carpeta donde vive este archivo Python, sin importar desde dónde ejecutes Flask
 BASE_DIR = Path(__file__).resolve().parent
-
-# Lee el texto completo del archivo privado (PyJWT necesita el contenido PEM, no la ruta)
 PRIVATE_KEY = (BASE_DIR / "keys" / "private.pem").read_text(encoding="utf-8")
-
-# Lee el texto completo del archivo público para verificar firmas
 PUBLIC_KEY = (BASE_DIR / "keys" / "public.pem").read_text(encoding="utf-8")
 
-# Crea la instancia compartida de JWTManager con ambas llaves y sus tiempos en segundos
 jwt_manager = JWTManager(
     private_key=PRIVATE_KEY,
     public_key=PUBLIC_KEY,
@@ -78,8 +72,20 @@ def update_product(product_id: int):
     except Exception as error:
         return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
         
+@app.route("/products/<int:product_id>", methods=["DELETE"])
+@require_roles(jwt_manager, "admin")
+def delete_product(product_id: int):
+    try:
+        result = product_repository.delete_product(product_id)
+        if result:
+            return jsonify(f"Product {product_id} deleted!"), 204
         
-        
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+    except SQLAlchemyError as error:
+        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+    except Exception as error:
+        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500        
 
 # auth
 @app.route("/liveness")
