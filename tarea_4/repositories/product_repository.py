@@ -1,16 +1,25 @@
 from decimal import Decimal
+from typing import Any
 from sqlalchemy import Engine, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 from db import product_table, engine
 from utils.query_filters import add_filters
-from typing import Any
+from utils.query_updater import build_update_stmt
+from utils.validations import require_int, require_str, require_decimal
 
 ALLOWED_FILTERS = {
     "id": product_table.c.id,
     "name": product_table.c.name,
     "price": product_table.c.price,
-    "quantity": product_table.c.quantity
+    "quantity": product_table.c.quantity,
 }
+
+ALLOWED_FIELDS = {
+    "name": (product_table.c.name, require_str),
+    "price": (product_table.c.price, require_decimal),
+    "quantity": (product_table.c.quantity, require_int),
+}
+
 
 class ProductRepository:
     def __init__(self, engine: Engine):
@@ -32,10 +41,32 @@ class ProductRepository:
     def get_products(self, filters: dict[str, Any] | None = None) -> list[dict]:
         stmt = select(product_table)
         stmt = add_filters(stmt, ALLOWED_FILTERS, filters)
-        
+
         with self.engine.connect() as conn:
             result = conn.execute(stmt)
             return [dict(row) for row in result.mappings().all()]
+
+    def update_product(self, product_id: int, json_body: dict[str, Any]) -> dict[str, Any]:
+        require_int(product_id, "product_id")
+        print("Adding fields to update")
+        stmt = build_update_stmt(
+            table=product_table,
+            allowed_fields=ALLOWED_FIELDS,
+            data=json_body,
+            where_clause=(product_table.c.id == product_id),
+        )
+        print("Executing statement")
+        try:
+            with self.engine.begin() as conn:
+                result = conn.execute(stmt)
+                updated_row = result.mappings().first()
+
+                if updated_row is None:
+                    raise LookupError(f"Product with id {product_id} not found")
+
+                return dict(updated_row)
+        except SQLAlchemyError:
+            raise
 
 
 product_repository = ProductRepository(engine)

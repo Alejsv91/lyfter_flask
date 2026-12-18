@@ -1,4 +1,4 @@
-# utils/validations.py
+from decimal import Decimal, InvalidOperation
 import math
 
 
@@ -14,7 +14,6 @@ def require_str(value: object, field_name: str) -> str:
 
 
 def require_int(value: object, field_name: str) -> int:
-    print(f"This is the value: {value}")
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{field_name} should be a valid int")
 
@@ -27,6 +26,21 @@ def require_float(value: object, field_name: str) -> float:
 
     parsed = float(value)
     if not math.isfinite(parsed):
+        raise ValueError(f"{field_name} should be finite value")
+
+    return parsed
+
+
+def require_decimal(value: object, field_name: str) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+        raise ValueError(f"{field_name} should be a valid decimal")
+
+    try:
+        parsed = Decimal(str(value).strip()) if isinstance(value, str) else Decimal(str(value))
+    except InvalidOperation:
+        raise ValueError(f"{field_name} should be a valid decimal")
+
+    if not parsed.is_finite():
         raise ValueError(f"{field_name} should be finite value")
 
     return parsed

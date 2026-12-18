@@ -55,12 +55,30 @@ def get_products():
         filters = parse_query_filters(request.args, PRODUCT_FILTER_PARSERS)
         products = product_repository.get_products(filters=filters)
         return jsonify(message=products), 200
+    
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
         return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
     except Exception as error:
         return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+    
+@app.route("/products/<int:product_id>", methods=["PATCH"])
+@require_roles(jwt_manager, "admin")
+def update_product(product_id: int):
+    try:
+        data = request.get_json()
+        product = product_repository.update_product(product_id, data)
+        return jsonify(message=f"Product updated {product}"), 200
+
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+    except SQLAlchemyError as error:
+        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+    except Exception as error:
+        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+        
+        
         
 
 # auth
