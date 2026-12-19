@@ -1,11 +1,12 @@
 from decimal import Decimal
 from typing import Any
-from sqlalchemy import Engine, insert, select, delete
+from sqlalchemy import Engine, insert, select, delete, Connection
 from sqlalchemy.exc import SQLAlchemyError
 from db import product_table, engine
 from utils.query_filters import add_filters
 from utils.query_updater import build_update_stmt
 from utils.validations import require_int, require_str, require_decimal
+from models.product import Product
 
 ALLOWED_FILTERS = {
     "id": product_table.c.id,
@@ -24,7 +25,36 @@ ALLOWED_FIELDS = {
 class ProductRepository:
     def __init__(self, engine: Engine):
         self.engine: Engine = engine
-
+        
+    def get_products_for_update(self, product_ids: list[int], conn: Connection):
+        if not product_ids:
+            return {}
+        
+        stmt = (
+            select(    
+                product_table.c.id,
+                product_table.c.name,
+                product_table.c.price,
+                product_table.c.quantity
+            )
+            .where(product_table.c.id.in_(sorted(product_ids)))
+            .with_for_update()
+        )
+        
+        try:
+            rows = conn.execute(stmt).mappings().all()
+            return {
+                row["id"]: Product(
+                    id=row["id"],
+                    name=row["name"],
+                    price=row["price"],
+                    quantity=row["quantity"],
+                )
+                for row in rows
+            }
+        except:
+            raise
+        
     def create_product(self, name: str, price: Decimal, quantity: int) -> int:
         stmt = (
             insert(product_table)

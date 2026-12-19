@@ -1,3 +1,4 @@
+from decimal import Decimal
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -6,6 +7,7 @@ from sqlalchemy import (
     DECIMAL,
     Date,
     DateTime,
+    Engine,
     ForeignKey,
     Integer,
     MetaData,
@@ -14,7 +16,6 @@ from sqlalchemy import (
     create_engine,
     func,
     select,
-    Engine
 )
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.schema import CreateSchema
@@ -90,36 +91,133 @@ product_invoice_table = Table(
 
 DEFAULT_ROLES = ("admin", "customer")
 
+DEFAULT_USERS = [
+    {
+        "email": "ale@hotmail.com",
+        "password_hash": "Abcd123Kljsfoif",
+        "role": "admin",
+    },
+    {
+        "email": "enzo@hotmail.com",
+        "password_hash": "AZsdfoijgFFIJoij1234",
+        "role": "customer",
+    },
+]
+
+DEFAULT_PRODUCTS = [
+    {
+        "name": "papa",
+        "price": Decimal("1500.00"),
+        "quantity": 50,
+    },
+    {
+        "name": "Culantro",
+        "price": Decimal("400.25"),
+        "quantity": 25,
+    },
+    {
+        "name": "Masa",
+        "price": Decimal("2000.00"),
+        "quantity": 5,
+    },
+    {
+        "name": "Pepino",
+        "price": Decimal("600.00"),
+        "quantity": 15,
+    },
+]
+
+
 def init_db():
-    print(f"Conectando a: {engine.url.render_as_string(hide_password=True)}")
+    print(f"Connecting to: {engine.url.render_as_string(hide_password=True)}")
     with engine.begin() as connection:
         connection.execute(CreateSchema(schema_name, if_not_exists=True))
 
     metadata_obj.create_all(engine)
 
     with engine.begin() as connection:
-        existing = set(
+        # 1. Insert missing roles
+        existing_roles = set(
             connection.scalars(
-                select(roles.c.description).where(
-                    roles.c.description.in_(DEFAULT_ROLES)
+                select(role_table.c.description).where(
+                    role_table.c.description.in_(DEFAULT_ROLES)
                 )
             )
         )
-        print("Roles existentes:", existing)
-        missing = [
+        missing_roles = [
             {"description": role}
             for role in DEFAULT_ROLES
-            if role not in existing
+            if role not in existing_roles
         ]
-        print("Roles por insertar:", missing)
-        if missing:
+        if missing_roles:
             result = connection.execute(
-                insert(roles)
-                .values(missing)
+                insert(role_table)
+                .values(missing_roles)
                 .on_conflict_do_nothing(index_elements=["description"])
             )
-            print("Filas insertadas:", result.rowcount)
+            print("Inserted roles:", result.rowcount)
 
+        # Fetch actual role IDs from DB instead of hardcoding 1 and 2
+        role_rows = connection.execute(
+            select(role_table.c.description, role_table.c.id).where(
+                role_table.c.description.in_(DEFAULT_ROLES)
+            )
+        ).all()
+        role_id_map = {desc: role_id for desc, role_id in role_rows}
+
+        # 2. Insert missing users
+        default_emails = [user["email"] for user in DEFAULT_USERS]
+        existent_users = set(
+            connection.scalars(
+                select(user_table.c.email).where(
+                    user_table.c.email.in_(default_emails)
+                )
+            )
+        )
+
+        missing_users = [
+            {
+                "email": user["email"],
+                "password_hash": user["password_hash"],
+                "role_id": role_id_map[user["role"]],
+            }
+            for user in DEFAULT_USERS
+            if user["email"] not in existent_users
+        ]
+
+        if missing_users:
+            result = connection.execute(
+                insert(user_table)
+                .values(missing_users)
+                .on_conflict_do_nothing(index_elements=["email"])
+            )
+            print("Inserted users:", result.rowcount)
+
+        # 3. Insert missing products
+        default_product_names = [
+            product["name"] for product in DEFAULT_PRODUCTS
+        ]
+        existent_products = set(
+            connection.scalars(
+                select(product_table.c.name).where(
+                    product_table.c.name.in_(default_product_names)
+                )
+            )
+        )
+
+        missing_products = [
+            product
+            for product in DEFAULT_PRODUCTS
+            if product["name"] not in existent_products
+        ]
+
+        if missing_products:
+            result = connection.execute(
+                insert(product_table)
+                .values(missing_products)
+                .on_conflict_do_nothing(index_elements=["name"])
+            )
+            print("Inserted products:", result.rowcount)
 
 
 if __name__ == "__main__":

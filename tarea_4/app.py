@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify
 
 from repositories.user_repository import user_repository
 from repositories.product_repository import product_repository
+from repositories.invoice_repository import invoice_repository
 from jwt_manager import JWTManager
 from sqlalchemy.exc import SQLAlchemyError
 from pathlib import Path
@@ -9,6 +10,8 @@ from jwt_manager import JWTManager
 from auth_middleware import require_roles
 from utils.validations import require_float, require_int, require_str
 from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS
+from models.sell_item import SellItem
+from utils.products import parse_sell_items, validate_stock_and_calculate_total
 
 app = Flask("user-service")
 
@@ -23,6 +26,34 @@ jwt_manager = JWTManager(
     access_expiration=900,
     refresh_expiration=604800,
 )
+
+# invoices
+@app.route("/sells", methods=["POST"])
+@require_roles(jwt_manager, "customer")
+def create_invoices():
+    try:
+        json_body = request.get_json(silent=True)
+        items: list[SellItem] = parse_sell_items(json_body)
+        
+        product_ids =[item.id for item in items]
+        
+        products = product_repository.get_products_for_update(product_ids)
+        print("Stock validation and total calculation")
+        total = validate_stock_and_calculate_total(products, items)
+        print("Create invoice")
+        
+        
+        # return jsonify(message=f"Products: {products}"), 200
+        return jsonify(message=f"Total: {total}"), 200
+            
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
+
+    
+
 # products
 @app.route("/products", methods=["POST"])
 @require_roles(jwt_manager, "admin")
@@ -148,7 +179,7 @@ def me():
     if decoded is None:
         return jsonify(error="Invalid or expired access token"), 401
 
-    user: User = user_repository.get_by_id(decoded["id"])
+    user = user_repository.get_by_id(decoded["id"])
     if user is None:
         return jsonify(error="User not found"), 404
 
