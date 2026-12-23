@@ -11,7 +11,10 @@ from repositories.product_invoice_repository import (
 from utils.products import validate_stock_and_calculate_total
 from models.sell_item import SellItem
 from models.product import Product
-
+from typing import Any
+from models.invoices import Invoice
+from models.product_invoice import ProductInvoice
+from models.invoice_with_products import InvoiceWithProducts
 
 class InvoiceService:
     def __init__(
@@ -27,6 +30,16 @@ class InvoiceService:
         self.product_repo = product_repo
         self.user_repo = user_repo
         self.product_invoice_repo = product_invoice_repo
+        
+    
+    def get_invoice_info(self, filters: dict[str, Any] | None = None) -> list[dict]:
+        with self.engine.begin() as conn:
+            print("Get invoice info by filters")
+            invoices: list[Invoice] = self.invoice_repo.get_invoice_info(conn, filters)
+            print("Get products by invoices")
+            invoice_with_products: list[InvoiceWithProducts] = self.product_invoice_repo.get_products_invoice_by_invoice_id(conn, invoices)
+            
+        return invoice_with_products
 
     def create_invoice(self, user_id: int, items: list[SellItem]) -> dict:
         product_ids: list[int] = [item.id for item in items]

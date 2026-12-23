@@ -9,10 +9,11 @@ from pathlib import Path
 from jwt_manager import JWTManager
 from auth_middleware import require_roles
 from utils.validations import require_float, require_int, require_str
-from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS
+from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS, INVOICE_FILTER_PARSERS
 from models.sell_item import SellItem
 from utils.products import parse_sell_items
 from services.invoice_service import invoice_service
+from typing import Any
 
 app = Flask("user-service")
 
@@ -44,6 +45,22 @@ def create_invoices():
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
+    
+@app.route("/invoices", methods=["GET"])
+@require_roles(jwt_manager, "admin")
+def get_invoices():
+    try:
+        filters: dict[str, Any] = parse_query_filters(request.args, INVOICE_FILTER_PARSERS)
+        result = invoice_service.get_invoice_info(filters)
+        return jsonify(message=result),200
+    
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+    except SQLAlchemyError as error:
+        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+    except Exception as error:
+        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+    
 
 # products
 @app.route("/products", methods=["POST"])

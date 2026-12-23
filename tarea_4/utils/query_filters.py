@@ -42,6 +42,11 @@ PRODUCT_FILTER_PARSERS: dict[str, Callable[[str, str], Any]] = {
     "quantity": lambda v, f: require_int(v, f),
 }
 
+INVOICE_FILTER_PARSERS: dict[str, Callable[[str, str], Any]] = {
+    "id": parse_int,
+    "user_id": parse_int
+}
+
 def parse_query_filters(
     args: Mapping[str, str],
     parsers: dict[str, Callable[[str, str], Any]]
