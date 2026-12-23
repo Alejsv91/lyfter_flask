@@ -31,7 +31,7 @@ jwt_manager = JWTManager(
 
 # invoices
 @app.route("/sells", methods=["POST"])
-@require_roles(jwt_manager, "customer")
+@require_roles(jwt_manager, "customer", "admin")
 def create_invoices():
     try:
         json_body = request.get_json(silent=True)
@@ -73,7 +73,7 @@ def create_product():
         quantity = require_int(data.get("quantity"), "quantity")
         
         new_product = product_repository.create_product(name, price, quantity)
-        return jsonify(message=f"new product added! Product id: {new_product}")
+        return jsonify(message=f"new product added! Product id: {new_product}"), 200
         
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
