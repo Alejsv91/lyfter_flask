@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, g
 
 from repositories.user_repository import user_repository
 from repositories.product_repository import product_repository
@@ -11,7 +11,8 @@ from auth_middleware import require_roles
 from utils.validations import require_float, require_int, require_str
 from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS
 from models.sell_item import SellItem
-from utils.products import parse_sell_items, validate_stock_and_calculate_total
+from utils.products import parse_sell_items
+from services.invoice_service import invoice_service
 
 app = Flask("user-service")
 
@@ -34,25 +35,15 @@ def create_invoices():
     try:
         json_body = request.get_json(silent=True)
         items: list[SellItem] = parse_sell_items(json_body)
-        
-        product_ids =[item.id for item in items]
-        
-        products = product_repository.get_products_for_update(product_ids)
-        print("Stock validation and total calculation")
-        total = validate_stock_and_calculate_total(products, items)
-        print("Create invoice")
-        
-        
-        # return jsonify(message=f"Products: {products}"), 200
-        return jsonify(message=f"Total: {total}"), 200
+        user = g.current_user
+        invoice_id = invoice_service.create_invoice(user_id=user.id, items=items)
+        return jsonify(message=f"Invoice created: {invoice_id}"), 200
             
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
-
-    
 
 # products
 @app.route("/products", methods=["POST"])

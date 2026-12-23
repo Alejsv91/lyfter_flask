@@ -1,12 +1,13 @@
 from decimal import Decimal
 from typing import Any
-from sqlalchemy import Engine, insert, select, delete, Connection
+from sqlalchemy import Engine, insert, select, delete, Connection, update, bindparam
 from sqlalchemy.exc import SQLAlchemyError
 from db import product_table, engine
 from utils.query_filters import add_filters
 from utils.query_updater import build_update_stmt
 from utils.validations import require_int, require_str, require_decimal
 from models.product import Product
+from models.sell_item import SellItem
 
 ALLOWED_FILTERS = {
     "id": product_table.c.id,
@@ -21,12 +22,39 @@ ALLOWED_FIELDS = {
     "quantity": (product_table.c.quantity, require_int),
 }
 
-
 class ProductRepository:
     def __init__(self, engine: Engine):
         self.engine: Engine = engine
+
+    def reduce_stock_products(self, conn: Connection, items: list[SellItem]) -> int:
+        if not items:
+            return 0
+
+        rows = [
+            {
+                "b_product_id": item.id,
+                "b_quantity": item.quantity,
+            }
+            for item in items
+        ]
+
+        stmt = (
+            update(product_table)
+            .where(
+                product_table.c.id == bindparam("b_product_id"),
+                product_table.c.quantity >= bindparam("b_quantity"),
+            )
+            .values(quantity=product_table.c.quantity - bindparam("b_quantity"))
+        )
+
+        result = conn.execute(stmt, rows)
+
+        if result.rowcount != len(rows):
+            raise ValueError("One or more products were not found or lack sufficient stock")
+
+        return result.rowcount
         
-    def get_products_for_update(self, product_ids: list[int], conn: Connection):
+    def get_products_for_update(self, product_ids: list[int], conn: Connection) -> dict[int, Product]:
         if not product_ids:
             return {}
         
@@ -41,19 +69,16 @@ class ProductRepository:
             .with_for_update()
         )
         
-        try:
-            rows = conn.execute(stmt).mappings().all()
-            return {
-                row["id"]: Product(
-                    id=row["id"],
-                    name=row["name"],
-                    price=row["price"],
-                    quantity=row["quantity"],
-                )
-                for row in rows
-            }
-        except:
-            raise
+        rows = conn.execute(stmt).mappings().all()
+        return {
+            row["id"]: Product(
+                id=row["id"],
+                name=row["name"],
+                price=row["price"],
+                quantity=row["quantity"],
+            )
+            for row in rows
+        }
         
     def create_product(self, name: str, price: Decimal, quantity: int) -> int:
         stmt = (

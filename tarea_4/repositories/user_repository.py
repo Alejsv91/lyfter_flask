@@ -1,5 +1,4 @@
-from sqlalchemy import insert, select
-
+from sqlalchemy import insert, select, Connection
 from db import engine, user_table, role_table
 
 
@@ -28,8 +27,12 @@ class UserRepository:
             result = conn.execute(stmt)
             return result.first()
 
-    def get_by_id(self, user_id):
+    def get_by_id(self, user_id: int, conn: Connection | None = None):
         stmt = select(user_table).where(user_table.c.id == user_id)
+        
+        if conn is not None:
+            return conn.execute(stmt).first()
+        
         with self.engine.connect() as conn:
             result = conn.execute(stmt)
             return result.first()

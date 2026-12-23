@@ -1,7 +1,9 @@
-from models.sell_item import SellItem
-from .validations import require_int
+from decimal import Decimal
 from typing import Any
 from models.product import Product
+from models.sell_item import SellItem
+from .validations import require_int
+
 
 def parse_sell_items(payload: Any) -> list[SellItem]:
     if not isinstance(payload, dict):
@@ -29,31 +31,27 @@ def parse_sell_items(payload: Any) -> list[SellItem]:
 
     return [SellItem(id=pid, quantity=qty) for pid, qty in merged_quantities.items()]
 
-from decimal import Decimal
-from models.product import Product
-from models.sell_item import SellItem
 
 def validate_stock_and_calculate_total(
     products: dict[int, Product],
     sell_items: list[SellItem],
-) -> Decimal:
+) -> tuple[dict[int, Decimal], Decimal]:
     total = Decimal("0.00")
+    subtotal_by_id: dict[int, Decimal] = {}
 
     for item in sell_items:
         product = products.get(item.id)
-        print("1")
         if product is None:
             raise LookupError(f"Product with id '{item.id}' does not exist")
-        print("2")
         if product.quantity < item.quantity:
             raise ValueError(
                 f"Product '{product.name}' does not have enough stock. "
                 f"Current stock '{product.quantity}', required '{item.quantity}'"
             )
-        print("3")
-        total += product.price * item.quantity
+
+        subtotal = Decimal(str(product.price)) * item.quantity
+        subtotal_by_id[product.id] = subtotal
+        total += subtotal
+
     print(f"total: {total}")
-    return total
-       
-    
-    
+    return subtotal_by_id, total
