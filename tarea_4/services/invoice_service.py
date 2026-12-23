@@ -13,7 +13,6 @@ from models.sell_item import SellItem
 from models.product import Product
 from typing import Any
 from models.invoices import Invoice
-from models.product_invoice import ProductInvoice
 from models.invoice_with_products import InvoiceWithProducts
 
 class InvoiceService:

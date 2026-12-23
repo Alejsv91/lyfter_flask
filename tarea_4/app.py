@@ -2,7 +2,6 @@ from flask import Flask, request, jsonify, g
 
 from repositories.user_repository import user_repository
 from repositories.product_repository import product_repository
-from repositories.invoice_repository import invoice_repository
 from jwt_manager import JWTManager
 from sqlalchemy.exc import SQLAlchemyError
 from pathlib import Path
