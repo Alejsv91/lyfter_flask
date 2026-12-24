@@ -46,9 +46,13 @@ def create_invoices():
         return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
     
 @app.route("/invoices", methods=["GET"])
-@require_roles(jwt_manager, "admin")
+@require_roles(jwt_manager, "customer","admin")
 def get_invoices():
     try:
+        user = g.current_user
+        if(user.role_description != "admin" and int(request.args.get("user_id")) != int(user.id)):
+            return jsonify("Customers are not allowed to fetch invoices from other customers!"), 401
+            
         filters: dict[str, Any] = parse_query_filters(request.args, INVOICE_FILTER_PARSERS)
         result = invoice_service.get_invoice_info(filters)
         return jsonify(message=result),200
