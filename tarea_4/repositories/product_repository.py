@@ -143,7 +143,7 @@ class ProductRepository:
                 deleted_id = result.scalar_one_or_none()
                 
                 if deleted_id is None:
-                    raise ValueError(f"Product with id {product_id} not found")
+                    raise LookupError(f"Product with id {product_id} not found")
             
             return True
         

@@ -38,10 +38,11 @@ def create_invoices():
         user = g.current_user
         invoice_id = invoice_service.create_invoice(user_id=user.id, items=items)
         return jsonify(message=f"Invoice created: {invoice_id}"), 200
-            
+    
+    except (LookupError) as error:
+        return jsonify({"error": f"Product are not registered in our db"}), 404
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
-    
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
     
@@ -123,6 +124,8 @@ def delete_product(product_id: int):
         if result:
             return jsonify(f"Product {product_id} deleted!"), 204
         
+    except (LookupError) as error:
+        return jsonify({"error": f"Product are not registered in our db"}), 404    
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
