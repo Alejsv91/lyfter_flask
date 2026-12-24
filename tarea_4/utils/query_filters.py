@@ -39,7 +39,7 @@ PRODUCT_FILTER_PARSERS: dict[str, Callable[[str, str], Any]] = {
     "id": parse_int,
     "name": parse_non_empty_str,
     "price": parse_decimal,
-    "quantity": lambda v, f: require_int(v, f),
+    "quantity": parse_int,
 }
 
 INVOICE_FILTER_PARSERS: dict[str, Callable[[str, str], Any]] = {
