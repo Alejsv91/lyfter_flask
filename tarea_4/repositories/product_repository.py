@@ -99,7 +99,12 @@ class ProductRepository:
 
         with self.engine.connect() as conn:
             result = conn.execute(stmt)
-            return [dict(row) for row in result.mappings().all()]
+            products = [dict(row) for row in result.mappings().all()]
+            
+        if not products:
+            raise ValueError("Product not found with the selected filters")
+        
+        return products
 
     def update_product(self, product_id: int, json_body: dict[str, Any]) -> dict[str, Any]:
         require_int(product_id, "product_id")

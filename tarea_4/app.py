@@ -106,7 +106,8 @@ def update_product(product_id: int):
         data = request.get_json()
         product = product_repository.update_product(product_id, data)
         return jsonify(message=f"Product updated {product}"), 200
-
+    except (LookupError) as error:
+        return jsonify({"error": f"Product are not registered in our db"}), 404
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
