@@ -47,23 +47,41 @@ def create_invoices():
         return jsonify({"error": f"Error when we try to create a invoice: {str(error)}"}), 500
     
 @app.route("/invoices", methods=["GET"])
-@require_roles(jwt_manager, "customer","admin")
+@require_roles(jwt_manager, "customer", "admin")
 def get_invoices():
     try:
         user = g.current_user
-        if(user.role_description != "admin" and int(request.args.get("user_id")) != int(user.id)):
-            return jsonify("Customers are not allowed to fetch invoices from other customers!"), 401
-            
-        filters: dict[str, Any] = parse_query_filters(request.args, INVOICE_FILTER_PARSERS)
+        current_user_id = int(user.id)
+
+        filters: dict[str, Any] = parse_query_filters(
+            request.args, INVOICE_FILTER_PARSERS
+        )
+
+        if user.role_description == "customer":
+            requested_user_id = filters.get("user_id")
+
+            if requested_user_id is None:
+                filters["user_id"] = current_user_id
+            elif requested_user_id != current_user_id:
+                return (
+                    jsonify(
+                        {
+                            "error": "Customers are not allowed to fetch invoices from other customers!"
+                        }
+                    ),
+                    403,
+                )
+
         result = invoice_service.get_invoice_info(filters)
-        return jsonify(message=result),200
-    
+        return jsonify(message=result), 200
+
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
-        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+        return jsonify({"error": f"Error when retrieving invoices: {str(error)}"}), 500
     except Exception as error:
-        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+        return jsonify({"error": f"Unexpected error retrieving invoices: {str(error)}"}), 500
+
     
 
 # products
