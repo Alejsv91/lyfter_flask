@@ -82,8 +82,6 @@ def get_invoices():
     except Exception as error:
         return jsonify({"error": f"Unexpected error retrieving invoices: {str(error)}"}), 500
 
-    
-
 # products
 @app.route("/products", methods=["POST"])
 @require_roles(jwt_manager, "admin")
@@ -102,6 +100,22 @@ def create_product():
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create a product: {str(error)}"}), 500
+    
+@app.route("/products/<int:product_id>", methods=["GET"])
+@require_roles(jwt_manager, "admin")
+def get_product_by_id(product_id: int):
+    try:
+        result = product_repository.get_product_by_id(product_id)
+        return jsonify(message=result)
+        
+    except (ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400
+    except SQLAlchemyError as error:
+        return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
+    except Exception as error:
+        return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
+        
+        
 
 @app.route("/products", methods=["GET"])
 @require_roles(jwt_manager, "admin")

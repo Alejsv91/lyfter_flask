@@ -53,7 +53,27 @@ class ProductRepository:
             raise ValueError("One or more products were not found or lack sufficient stock")
 
         return result.rowcount
-        
+    
+    def get_product_by_id(self, product_id: int):
+        product_id = require_int(product_id, "product_id")
+
+        stmt = (
+            select(
+                product_table.c.id,
+                product_table.c.name,
+                product_table.c.price,
+                product_table.c.quantity,
+            )
+            .where(product_table.c.id == product_id)
+        )
+        try:
+            with self.engine.connect() as conn:
+                row = conn.execute(stmt).mappings().one_or_none()
+                return dict(row) if row is not None else None
+        except SQLAlchemyError:
+            raise
+     
+                
     def get_products_for_update(self, product_ids: list[int], conn: Connection) -> dict[int, Product]:
         if not product_ids:
             return {}
