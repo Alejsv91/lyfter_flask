@@ -8,6 +8,7 @@ from utils.query_updater import build_update_stmt
 from utils.validations import require_int, require_str, require_decimal
 from models.product import Product
 from models.sell_item import SellItem
+from werkzeug.exceptions import NotFound
 
 ALLOWED_FILTERS = {
     "id": product_table.c.id,
@@ -122,7 +123,7 @@ class ProductRepository:
             products = [dict(row) for row in result.mappings().all()]
             
         if not products:
-            raise ValueError("Product not found with the selected filters")
+            raise NotFound("Product not found with the selected filters")
         
         return products
 

@@ -13,6 +13,7 @@ from models.sell_item import SellItem
 from utils.products import parse_sell_items
 from services.invoice_service import invoice_service
 from typing import Any
+from werkzeug.exceptions import NotFound
 
 app = Flask("user-service")
 
@@ -106,16 +107,17 @@ def create_product():
 def get_product_by_id(product_id: int):
     try:
         result = product_repository.get_product_by_id(product_id)
-        return jsonify(message=result)
-        
+        if not result:
+            return jsonify({"error": f"Product not found"}), 404
+        else:
+            return jsonify(message=result)
+    
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
         return jsonify({"error": f"Error when retrieving products: {str(error)}"}), 500
     except Exception as error:
         return jsonify({"error": f"Unexpected error retrieving products: {str(error)}"}), 500
-        
-        
 
 @app.route("/products", methods=["GET"])
 @require_roles(jwt_manager, "admin")
@@ -125,6 +127,8 @@ def get_products():
         products = product_repository.get_products(filters=filters)
         return jsonify(message=products), 200
     
+    except(NotFound) as error:
+        return jsonify({"error": f"Not found Error: {str(error)}"}), 404
     except (ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400
     except SQLAlchemyError as error:
