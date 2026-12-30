@@ -2,6 +2,8 @@ from utils.validations import require_str, require_int
 from db.database import SessionLocal
 from db.models import User
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 class UserRepository:
     def to_dict(self, user: User) -> dict:
@@ -31,6 +33,23 @@ class UserRepository:
                 
                 return self.to_dict(new_user)
             
+            except SQLAlchemyError:
+                session.rollback()
+                raise
+
+    def get_by_credentials(self, email: str, password: str):
+        email = require_str(email, "email").lower()
+        password = require_str(password, "password")
+
+        with SessionLocal() as session:
+            try:
+                stmt = (
+                    select(User)
+                    .options(selectinload(User.role))
+                    .where(User.email == email, User.password == password)
+                )
+                user = session.scalars(stmt).one_or_none()
+                return self.to_dict(user) if user else None
             except SQLAlchemyError:
                 session.rollback()
                 raise

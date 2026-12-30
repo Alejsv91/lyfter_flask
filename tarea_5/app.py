@@ -64,28 +64,28 @@ def register():
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
 
-# @app.route("/login", methods=["POST"])
-# def login():
-#     try:
-#         data = request.get_json()
-#         email = data.get("email")
-#         password_hash = data.get("password_hash")
+@app.route("/login", methods=["POST"])
+def login():
+    try:
+        data = request.get_json()
+        email = data.get("email")
+        password = data.get("password")
 
-#         if email is None or password_hash is None:
-#             return jsonify(error="email and password_hash are required"), 400
+        if email is None or password is None:
+            return jsonify(error="email and password are required"), 400
 
-#         user = user_repository.get_by_credentials(email, password_hash)
-#         if user is None:
-#             return jsonify(error="Invalid username or password"), 401
-
-#         access_token, refresh_token = jwt_manager.generate_tokens(user.id)
-#         return jsonify(access_token=access_token, refresh_token=refresh_token)
+        user: dict[str, Any] = users_repo.get_by_credentials(email, password)
+        if user is None:
+            return jsonify(error="Invalid username or password"), 401
+        print("generate token")
+        access_token, refresh_token = jwt_manager.generate_tokens(user["id"])
+        return jsonify(access_token=access_token, refresh_token=refresh_token)
     
-#     except(ValueError, TypeError) as error:
-#         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
     
-#     except (Exception, SQLAlchemyError) as error:
-#         return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
 
 # @app.route("/me")
 # def me():
