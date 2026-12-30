@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 from repositories.fruit_repository import FruitRepository
 from repositories.user_repository import UserRepository
+from auth_middleware import require_roles
 from sqlalchemy.exc import SQLAlchemyError
 from jwt_manager import JWTManager
 from pathlib import Path
@@ -24,11 +25,12 @@ fruits_repo = FruitRepository()
 users_repo = UserRepository()
 
 @app.route("/fruits", methods=["POST"])
+@require_roles(jwt_manager, "admin")
 def create_fruits():
     try:
         json_body = request.get_json(silent=True) or {}
         fruit = fruits_repo.create_fruit(json_body)
-        jsonify(message=f"Fruit created {fruit}")
+        return jsonify({"Fruit created": fruit}), 200
         
     except(ValueError, TypeError) as error:
         return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
