@@ -53,7 +53,6 @@ def register():
             return jsonify(error="email, password and role_id are required"), 400
 
         new_user: dict[str, Any] = users_repo.create(email, password, role_id)
-        print("Creating Token")
         access_token, refresh_token = jwt_manager.generate_tokens(new_user.get("id"))
 
         return jsonify(access_token=access_token, refresh_token=refresh_token), 201
@@ -77,7 +76,6 @@ def login():
         user: dict[str, Any] = users_repo.get_by_credentials(email, password)
         if user is None:
             return jsonify(error="Invalid username or password"), 401
-        print("generate token")
         access_token, refresh_token = jwt_manager.generate_tokens(user["id"])
         return jsonify(access_token=access_token, refresh_token=refresh_token)
     
@@ -87,22 +85,23 @@ def login():
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to register the user: {str(error)}"}), 500
 
-# @app.route("/me")
-# def me():
-#     token = request.headers.get("Authorization")
-#     if token is None:
-#         return jsonify(error="Missing Authorization header"), 401
+@app.route("/me")
+def me():
+    token = request.headers.get("Authorization")
+    if token is None:
+        return jsonify(error="Missing Authorization header"), 401
 
-#     token = token.replace("Bearer ", "")
-#     decoded = jwt_manager.decode_token(token, "access")
-#     if decoded is None:
-#         return jsonify(error="Invalid or expired access token"), 401
+    token = token.replace("Bearer ", "")
+    decoded = jwt_manager.decode_token(token, "access")
+    if decoded is None:
+        return jsonify(error="Invalid or expired access token"), 401
 
-#     user = user_repository.get_by_id(decoded["id"])
-#     if user is None:
-#         return jsonify(error="User not found"), 404
+    user: dict[str, Any] = users_repo.get_by_id(decoded["id"])
+    print("--- User is: ", user)
+    if user is None:
+        return jsonify(error="User not found"), 404
 
-#     return jsonify(id=user.id, username=user.email)
+    return jsonify(id=user["id"], username=user["email"])
 
 
 # @app.route("/refresh", methods=["POST"])

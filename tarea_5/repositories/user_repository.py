@@ -53,3 +53,18 @@ class UserRepository:
             except SQLAlchemyError:
                 session.rollback()
                 raise
+            
+    def get_by_id(self, user_id):
+        with SessionLocal() as session:
+            try:
+                stmt = (
+                    select(User)
+                    .where(User.id == user_id)
+                )
+                
+                user = session.scalars(stmt).one_or_none()
+                return self.to_dict(user) if user else None
+            
+            except SQLAlchemyError:
+                session.rollback()
+                raise
