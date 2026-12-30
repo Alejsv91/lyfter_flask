@@ -3,6 +3,7 @@ from utils.validations import require_str, require_int, require_decimal
 from db.database import SessionLocal
 from db.models import Fruit
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select
 
 class FruitRepository:
     def to_dict(self, fruit: Fruit) -> dict:
@@ -33,6 +34,22 @@ class FruitRepository:
                 
                 return self.to_dict(new_fruit)
             
+            except SQLAlchemyError:
+                session.rollback()
+                raise
+    
+    def get_fruit_by_id(self, fruit_id: int) -> dict[str, Any]:
+        fruit_id = require_int(fruit_id, "fruit_id")
+        with SessionLocal() as session:
+            try:
+                stmt = (
+                    select(Fruit)
+                    .where(Fruit.id == fruit_id)
+                )
+                
+                fruit = session.scalars(stmt).one_or_none()
+                return self.to_dict(fruit) if fruit else None
+                
             except SQLAlchemyError:
                 session.rollback()
                 raise

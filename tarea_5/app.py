@@ -37,6 +37,20 @@ def create_fruits():
     
     except (Exception, SQLAlchemyError) as error:
         return jsonify({"error": f"Error when we try to create address: {str(error)}"}), 500
+
+@app.route("/fruits/<int:fruit_id>", methods=["GET"])
+@require_roles(jwt_manager, "admin", "customer")
+def get_fruits(fruit_id: int):
+    try:
+        fruit: dict[str, Any] = fruits_repo.get_fruit_by_id(fruit_id)
+        return jsonify({"fruit": fruit})
+    
+    except(ValueError, TypeError) as error:
+        return jsonify({"error": f"Validation Error: {str(error)}"}), 400     
+    
+    except (Exception, SQLAlchemyError) as error:
+        return jsonify({"error": f"Error when we try to create address: {str(error)}"}), 500
+        
     
 # auth
 @app.route("/liveness")

@@ -105,13 +105,6 @@ def seed_default_values() -> None:
             if missing_users:
                 session.add_all(missing_users)
 
-                
-            
-# Agregar las keys
-# resolver problemas de app
-# crear el repo de user
-
-
 def init_db() -> None:
     with engine.begin() as conn:
         conn.execute(CreateSchema(DB_SCHEMA, if_not_exists=True))
