@@ -5,7 +5,6 @@ from repositories.product_repository import product_repository
 from jwt_manager import JWTManager
 from sqlalchemy.exc import SQLAlchemyError
 from pathlib import Path
-from jwt_manager import JWTManager
 from auth_middleware import require_roles
 from utils.validations import require_float, require_int, require_str
 from utils.query_filters import parse_query_filters, PRODUCT_FILTER_PARSERS, INVOICE_FILTER_PARSERS
