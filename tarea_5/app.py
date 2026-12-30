@@ -104,24 +104,24 @@ def me():
     return jsonify(id=user["id"], username=user["email"])
 
 
-# @app.route("/refresh", methods=["POST"])
-# def refresh():
-#     data = request.get_json()
-#     refresh_token = data.get("refresh_token")
+@app.route("/refresh", methods=["POST"])
+def refresh():
+    data = request.get_json()
+    refresh_token = data.get("refresh_token")
 
-#     if refresh_token is None:
-#         return jsonify(error="Refresh token is required"), 400
+    if refresh_token is None:
+        return jsonify(error="Refresh token is required"), 400
 
-#     decoded = jwt_manager.decode_token(refresh_token, "refresh")
-#     if decoded is None:
-#         return jsonify(error="Invalid or expired refresh token"), 401
+    decoded = jwt_manager.decode_token(refresh_token, "refresh")
+    if decoded is None:
+        return jsonify(error="Invalid or expired refresh token"), 401
 
-#     user = user_repository.get_by_id(decoded["id"])
-#     if user is None:
-#         return jsonify(error="User not found"), 404
+    user: dict[str, Any] = users_repo.get_by_id(decoded["id"])
+    if user is None:
+        return jsonify(error="User not found"), 404
 
-#     access_token, new_refresh_token = jwt_manager.generate_tokens(user.id)
-#     return jsonify(access_token=access_token, refresh_token=new_refresh_token)
+    access_token, new_refresh_token = jwt_manager.generate_tokens(user["id"])
+    return jsonify(access_token=access_token, refresh_token=new_refresh_token)
 
 
 if __name__ == "__main__":
